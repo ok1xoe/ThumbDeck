@@ -272,7 +272,38 @@ final class SettingsModel: ObservableObject {
         panel.allowsMultipleSelection = false
         panel.prompt = t("settings.useAsIcon")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        update(id) { $0.customIcon = "file:" + url.path }
+        // Keep a copy next to the configuration: the original may move, and a sandboxed app
+        // could not read it again after a restart.
+        update(id) { $0.customIcon = "file:" + (Self.storeIconCopy(of: url) ?? url.path) }
+    }
+
+    /// Saves the chosen image (or the icon of a chosen app) as a 512 px PNG in …/ThumbDeck/Icons.
+    static func storeIconCopy(of url: URL) -> String? {
+        let isApp = url.pathExtension == "app"
+        guard let image = isApp ? NSWorkspace.shared.icon(forFile: url.path) : NSImage(contentsOf: url) else { return nil }
+        let side = 512
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        rep.size = NSSize(width: side, height: side)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        // Fit the image into the square, keeping its aspect ratio.
+        let s = image.size
+        let k = s.width > 0 && s.height > 0 ? min(CGFloat(side) / s.width, CGFloat(side) / s.height) : 1
+        let w = s.width * k, h = s.height * k
+        image.draw(in: NSRect(x: (CGFloat(side) - w) / 2, y: (CGFloat(side) - h) / 2, width: w, height: h))
+        NSGraphicsContext.restoreGraphicsState()
+        let dir = ConfigStore.fileURL.deletingLastPathComponent().appendingPathComponent("Icons", isDirectory: true)
+        let dest = dir.appendingPathComponent(UUID().uuidString + ".png")
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            guard let png = rep.representation(using: .png, properties: [:]) else { return nil }
+            try png.write(to: dest)
+            return dest.path
+        } catch {
+            return nil
+        }
     }
 
     // MARK: Shortcut recording

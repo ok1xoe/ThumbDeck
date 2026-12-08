@@ -11,6 +11,8 @@ to the Mac App Store at the moment. Everything needed for a submission is kept h
 | `ThumbDeck.entitlements` | App Sandbox + user-selected files (read-only) |
 | `PrivacyInfo.xcprivacy` | privacy manifest |
 | `Assets.xcassets` | app icon (from `../Resources/AppIcon-1024.png`) |
+| `build-appstore.sh` | sandboxed archive and signed `.pkg`; `--upload` sends it to App Store Connect |
+| `ExportOptions.plist` | manual signing: Apple Distribution, 3rd Party Mac Developer Installer, profile *ThumbDeck Mac App Store* |
 
 Before a submission, check in a sandboxed build that *Shortcut* buttons (CGEvent) and the focus return
 (Accessibility API) still work – App Review may question the Accessibility use (guideline 2.4.5).
