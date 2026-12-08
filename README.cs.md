@@ -1,0 +1,196 @@
+# ThumbDeck
+
+Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se **u kurzoru objeví okénko s ikonami**. Klik na ikonu spustí aplikaci, pošle klávesovou zkratku nebo otevře odkaz. Tlačítka jde seskupovat do skupin a každé může mít vlastní ikonu.
+
+[English](README.md)
+
+---
+
+## Funkce
+
+- **Okénko u kurzoru** na zkratku **⌃⌥⌘M** (Control + Option + Command + M). Ikona myši v liště menu.
+- **Až 64 tlačítek** v každé úrovni, okénko je skládá do mřížky po 8.
+- **Čtyři typy tlačítek:**
+  - **Aplikace** – spustí vybranou aplikaci (`.app`).
+  - **Zkratka** – pošle klávesovou zkratku do aktivní aplikace (např. `⌘⇧4`). Zkratka jde nahrát stiskem nebo napsat.
+  - **Odkaz** – otevře URL, např. `https://…` nebo URL schéma aplikace (`wispr-flow://start-hands-free`).
+  - **Skupina** – složka s dalšími tlačítky, hierarchie až do **3 úrovní**. V okénku se po najetí myší rozvine pod sebe.
+- **Druhý stisk** – zkratka nebo odkaz může mít druhou akci; tlačítko pak funguje jako vypínač *start / stop* (červená tečka = běží).
+- **Vlastní ikony** – symbol, emoji, obrázek nebo ikona libovolné aplikace.
+- **Nastavení** s celým stromem tlačítek, **drag & drop** a číslováním `6`, `6.1`, `6.1.1`.
+- **Rozhraní ve více jazycích** – vestavěná angličtina (výchozí) a čeština, další jazyk se přidá jedním souborem JSON bez nového sestavení (viz [Překlady](#překlady)).
+- Konfigurace v čitelném JSON souboru.
+
+## Požadavky
+
+- macOS 13 Ventura nebo novější
+- Pro sestavení: Xcode Command Line Tools (Swift 5.9+)
+
+## Instalace
+
+```sh
+git clone https://github.com/ok1xoe/ThumbDeck.git
+cd ThumbDeck
+./build.sh
+```
+
+Skript `build.sh`:
+
+1. sestaví aplikaci (`swift build -c release`),
+2. vytvoří `build/ThumbDeck.app` a podepíše ji – certifikátem **Apple Development**, pokud ho máš v klíčence, jinak dočasně (ad-hoc),
+3. ukončí běžící ThumbDeck a nainstaluje ji do `/Applications`,
+4. vytvoří instalační obraz `build/ThumbDeck.dmg`.
+
+Pak spusť **ThumbDeck** z Aplikací. V liště menu se objeví ikona myši. Volbou **Spouštět po přihlášení** v jejím menu se bude spouštět automaticky.
+
+> **Tip:** s certifikátem Apple Development má aplikace stálý podpis a udělená oprávnění (Zpřístupnění) vydrží i nové sestavení. S dočasným podpisem je macOS bere jako novou aplikaci a oprávnění je potřeba po každém sestavení obnovit.
+
+## Použití
+
+### Okénko
+
+| Akce | Jak |
+|---|---|
+| Otevřít / zavřít okénko | **⌃⌥⌘M**, nebo menu v liště → *Otevřít okénko* |
+| Spustit tlačítko | klik, nebo klávesa **1–9**, **0** = 10. tlačítko (v naposledy rozvinuté skupině) |
+| Rozvinout skupinu | **najeď na ni myší a chvilku počkej**, nebo na ni klikni – obsah se rozvine pod ni do barevného pruhu |
+| Sbalit skupinu | najeď na jiné tlačítko ve stejné úrovni, klikni znovu na skupinu, **Esc** nebo **Backspace** |
+| Zavřít | **Esc** (když není nic rozvinuté) nebo klik mimo okénko |
+| Vynutit druhou akci (stop) | **⌥ + klik** na tlačítko s druhým stiskem |
+
+### Nastavení tlačítek
+
+Menu v liště → **Nastavení tlačítek…** (⌘,).
+
+- **Přidat tlačítko / Přidat skupinu** – přidá na konec hlavní úrovně. U skupiny přidá **„+ Do skupiny“** tlačítko rovnou dovnitř.
+- **Typ** se volí v rozbalovací nabídce: Aplikace, Zkratka, Odkaz, Skupina.
+- **Ikona** – klik na ikonu v řádku: symbol z nabídky, emoji (výběr emoji ⌃⌘Mezerník), *Obrázek nebo aplikace…*, nebo *Výchozí ikona*.
+- **Pořadí a skupiny – drag & drop** za úchyt **≡** na začátku řádku:
+  - na horní / dolní okraj řádku → zařadit **před / za** (modrá čára),
+  - doprostřed **skupiny** → vložit **do skupiny** (modrý rámeček); do aplikace, zkratky ani odkazu vkládat nejde,
+  - na volné místo **pod seznamem** → přesunout do **hlavní úrovně**.
+- Šipky **↑ ↓** posouvají o jedno místo, šipka u skupiny ji **sbalí / rozbalí**, koš tlačítko (nebo skupinu i s obsahem) smaže.
+- Změny se projeví po **Uložit** (⌘S). *Vrátit změny* je zahodí. Při zavření okna s neuloženými změnami se aplikace zeptá.
+
+Limity: nejvýš **3 úrovně** (hlavní + 2 vnořené skupiny) a **64 tlačítek** v každé úrovni. Přesun, který by limit překročil, nejde provést.
+
+### Klávesové zkratky
+
+Zkratku lze **nahrát** (tlačítko *Nahrát* → stiskni zkratku, Esc = zrušit) nebo **napsat**. Rozumí např. těmto zápisům:
+
+```
+⌘⇧4      cmd+shift+4      ctrl+alt+F5      opt+←      ⌃fn      ⌃⇧§      #10
+```
+
+- Modifikátory: `⌘ cmd`, `⌥ opt alt`, `⌃ ctrl`, `⇧ shift`, `fn 🌐`.
+- Klávesy podle **US rozložení** (fyzická poloha): písmena, číslice, `F1–F20`, `Space`, `Return`, `Tab`, `Esc`, `Delete`, šipky, `Home/End/PageUp/PageDown`, interpunkce, `§`. Klávesa bez názvu se zapíše kódem, např. `#10`.
+- Zkratka může být i **jen z modifikátorů** (např. `⌃fn`).
+
+Zkratka se odešle jako skutečné psaní (stisk modifikátorů → klávesa → puštění), takže ji poznají i aplikace, které sledují jednotlivé klávesy.
+
+**Omezení:** systémové zkratky (např. ⌘⇧4) zachytí macOS dřív, než je jde nahrát – ty je potřeba napsat.
+
+### Druhý stisk (start / stop)
+
+U zkratky a odkazu je volitelné pole **Druhý stisk**. Když ho vyplníš, tlačítko střídá obě akce: první stisk = start, druhý = stop. Během „běhu“ má tlačítko v okénku červenou tečku. Stav se pamatuje jen do ukončení ThumbDeck; kdyby se rozešel, **⌥ + klik** vždy pošle druhou akci.
+
+### Příklad: diktování ve Wispr Flow
+
+[Wispr Flow](https://wisprflow.ai) nereaguje spolehlivě na uměle poslané zkratky, ale má URL schéma:
+
+| Pole | Hodnota |
+|---|---|
+| Typ | Odkaz |
+| Odkaz | `wispr-flow://start-hands-free` |
+| Druhý stisk | `wispr-flow://stop-hands-free` |
+
+První stisk spustí diktování, druhý ho korektně ukončí.
+
+### Tlačítko myši (Logitech)
+
+ThumbDeck reaguje na **⌃⌥⌘M**, takže stačí tuto zkratku přiřadit tlačítku myši. Např. u Logitech M720 Triathlon a dalších myší s **Logi Options+**:
+
+1. Logi Options+ → vyber myš → **palcové tlačítko** (gesture button).
+2. Akce **Klávesová zkratka** (Keyboard shortcut).
+3. Stiskni **⌃⌥⌘M**.
+
+Stejně to funguje s jakýmkoli nástrojem, který umí tlačítku přiřadit klávesovou zkratku.
+
+## Oprávnění
+
+| Oprávnění | Kdy | Proč |
+|---|---|---|
+| **Zpřístupnění** (Soukromí a zabezpečení → Zpřístupnění) | při prvním použití tlačítka typu *Zkratka* | odesílání klávesových zkratek do jiných aplikací |
+
+Globální zkratka ⌃⌥⌘M ani spouštění aplikací a odkazů žádné oprávnění nepotřebují.
+
+Když macOS žádá o oprávnění, i když je ThumbDeck v seznamu zaškrtnutá: aplikace byla znovu sestavena s jiným podpisem. ThumbDeck ze seznamu odeber (−) a při dalším použití povol znovu.
+
+## Překlady
+
+Jazyk rozhraní se volí v liště menu → **Language / Jazyk**. Výchozí je jazyk systému, pokud ho ThumbDeck má, jinak angličtina.
+
+Texty jsou v souborech JSON (stejný formát jako v MacAntenaAnalyzer):
+
+```json
+{ "jazyk": { "kod": "de", "nazev": "Deutsch", "autor": "Jméno" },
+  "texty": { "menu.settings": "Tasten-Einstellungen…",
+             "kind.app":      { "en": "App", "text": "App" } } }
+```
+
+- Vestavěné jazyky jsou v [`Languages/`](Languages) (`en.json`, `cs.json`), `build.sh` je kopíruje do aplikace.
+- Vlastní jazyky patří do `~/Library/Application Support/ThumbDeck/Languages/` – přes **Jazyk → Importovat soubor jazyka…**, nebo soubor stačí nakopírovat. Soubor s kódem vestavěného jazyka přepíše jeho texty (oprava překladu).
+- **Jazyk → Šablona pro nový jazyk…** uloží všechny klíče s anglickým originálem a prázdným `text` k vyplnění; **Exportovat překlad „…“** uloží stejně aktuální jazyk.
+- Chybějící nebo prázdný text se ukáže anglicky. Text, jehož značky (`%@`, `%d`) nesedí s angličtinou, se nepoužije (import to ohlásí), takže překlep aplikaci neshodí.
+- Pro zkoušení přebije volbu proměnná prostředí `THUMBDECK_LANG=en`.
+
+Podrobnosti pro překladatele: [docs/translations.md](docs/translations.md) (anglicky).
+
+## Konfigurace
+
+Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tlačítko *Konfigurační soubor*). Při prvním spuštění se vytvoří výchozí. Ruční úpravy se projeví při dalším otevření okénka.
+
+```json
+{
+  "buttons" : [
+    { "name" : "Snímek výběru", "kind" : "shortcut", "shortcut" : "⇧⌘4" },
+    { "name" : "Diktování", "kind" : "url",
+      "url" : "wispr-flow://start-hands-free", "secondURL" : "wispr-flow://stop-hands-free" },
+    { "name" : "AI", "kind" : "group", "icon" : "sf:sparkles",
+      "children" : [
+        { "name" : "Claude", "kind" : "app", "appPath" : "/Applications/Claude.app" }
+      ] }
+  ]
+}
+```
+
+| Klíč | Význam |
+|---|---|
+| `name` | název (tooltip) |
+| `kind` | `app`, `shortcut`, `url`, `group` |
+| `appPath` / `bundleID` | aplikace – cesta k `.app` (přednost), nebo bundle ID |
+| `shortcut`, `secondShortcut` | zkratka a volitelná zkratka pro druhý stisk |
+| `url`, `secondURL` | odkaz a volitelný odkaz pro druhý stisk |
+| `children` | obsah skupiny |
+| `icon` | vlastní ikona: `sf:název-symbolu`, `emoji:🤖`, `file:/cesta/k/obrázku-nebo.app` |
+
+## Struktura projektu
+
+| Soubor | Obsah |
+|---|---|
+| `Sources/ThumbDeck/main.swift` | start aplikace, ikona v liště, globální zkratka, menu |
+| `Sources/ThumbDeck/HotKey.swift` | globální klávesová zkratka (Carbon) |
+| `Sources/ThumbDeck/LauncherPanel.swift` | plovoucí okénko s mřížkou tlačítek a skupinami |
+| `Sources/ThumbDeck/Config.swift` | model konfigurace, načítání a ukládání JSON |
+| `Sources/ThumbDeck/Launchers.swift` | provedení akcí tlačítek, ikony |
+| `Sources/ThumbDeck/KeyShortcut.swift` | parsování, zobrazení a odesílání klávesových zkratek |
+| `Sources/ThumbDeck/SettingsWindow.swift` | okno Nastavení (SwiftUI): strom, drag & drop, výběr ikon |
+| `Sources/ThumbDeck/Languages.swift` | jazyky rozhraní: načítání, import, šablony |
+| `Languages/*.json` | vestavěné překlady |
+| `build.sh` | sestavení, podpis, instalace a DMG |
+
+Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`), limity (`maxButtons`, `maxDepth`) v `Config.swift`.
+
+## Licence
+
+[MIT](LICENSE)
