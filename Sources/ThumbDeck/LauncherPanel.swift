@@ -22,12 +22,12 @@ private final class HoverButton: NSButton {
 /// Small floating panel with buttons (grid of 8 per row) that appears at the cursor.
 /// After a short hover (or a click) a group expands below itself – a strip with its contents.
 final class LauncherPanel: NSPanel {
-    private static let buttonSize: CGFloat = 64
+    private static let buttonSize: CGFloat = 56
+    private static let iconSize: CGFloat = 38
     private static let spacing: CGFloat = 8
     private static let padding: CGFloat = 10
     private static let stripPadding: CGFloat = 6
     private static let maxColumns = 8
-    private static let hoverDelay: TimeInterval = 0.45
 
     /// The whole configuration.
     private var root: [ButtonConfig] = []
@@ -38,7 +38,11 @@ final class LauncherPanel: NSPanel {
     /// Buttons with a second-press action that are currently "on" (key = path + action).
     private static var activeToggles = Set<String>()
 
-    private let background = NSVisualEffectView()
+    /// Transparent container; with the "glass" background a blurred layer is put underneath the buttons.
+    private let background = NSView()
+    private let glassView = NSVisualEffectView()
+    private var glassMode = false
+    private var hoverDelay: TimeInterval = AppConfig.defaultHoverDelay
     private var outsideClickMonitor: Any?
     private var localKeyMonitor: Any?
 
@@ -54,12 +58,13 @@ final class LauncherPanel: NSPanel {
         hidesOnDeactivate = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
 
-        background.material = .hudWindow
-        background.blendingMode = .behindWindow
-        background.state = .active
-        background.wantsLayer = true
-        background.layer?.cornerRadius = 14
-        background.layer?.masksToBounds = true
+        glassView.material = .hudWindow
+        glassView.blendingMode = .behindWindow
+        glassView.state = .active
+        glassView.wantsLayer = true
+        glassView.layer?.cornerRadius = 16
+        glassView.layer?.masksToBounds = true
+        glassView.alphaValue = 0.75 // see-through glass
         contentView = background
     }
 
@@ -131,6 +136,13 @@ final class LauncherPanel: NSPanel {
         let height = max(y - spacing + padding, size + 2 * padding)
         setContentSize(NSSize(width: width, height: height))
         background.frame = NSRect(x: 0, y: 0, width: width, height: height)
+        // Glass background only when chosen (or for the "no buttons" note, which needs something to sit on).
+        let showGlass = glassMode || root.isEmpty
+        hasShadow = showGlass
+        if showGlass {
+            glassView.frame = background.bounds
+            background.addSubview(glassView)
+        }
 
         if root.isEmpty {
             let label = NSTextField(labelWithString: t("panel.empty"))
@@ -140,8 +152,8 @@ final class LauncherPanel: NSPanel {
             return
         }
 
-        // Strips of expanded groups (beneath the buttons).
-        for strip in strips {
+        // Strips of expanded groups (beneath the buttons) – only on glass; without a background just the icons unfold.
+        for strip in strips where glassMode {
             let v = NSView(frame: NSRect(x: strip.rect.minX, y: height - strip.rect.maxY,
                                          width: strip.rect.width, height: strip.rect.height))
             v.wantsLayer = true
@@ -165,11 +177,31 @@ final class LauncherPanel: NSPanel {
         button.onHover = { [weak self] path, entered in self?.hoverChanged(path: path, entered: entered) }
         button.bezelStyle = .regularSquare
         button.isBordered = false
-        button.font = .systemFont(ofSize: isTop ? 12 : 10, weight: .bold)
+        // Number under the icon; without a background white with a shadow, so it is readable on anything.
+        let numberShadow = NSShadow()
+        numberShadow.shadowColor = NSColor.black.withAlphaComponent(0.8)
+        numberShadow.shadowBlurRadius = 3
+        numberShadow.shadowOffset = NSSize(width: 0, height: -1)
+        var attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: isTop ? 11 : 9, weight: .bold)]
+        if glassMode {
+            attrs[.foregroundColor] = NSColor.labelColor
+        } else {
+            attrs[.foregroundColor] = NSColor.white
+            attrs[.shadow] = numberShadow
+        }
+        button.attributedTitle = NSAttributedString(string: label, attributes: attrs)
         button.image = config.icon.map { icon in
             let copy = icon.copy() as! NSImage
-            copy.size = NSSize(width: 40, height: 40)
+            copy.size = NSSize(width: Self.iconSize, height: Self.iconSize)
             return copy
+        }
+        if !glassMode {
+            // Soft shadow under the icon so it stands out without any panel around it.
+            let iconShadow = NSShadow()
+            iconShadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
+            iconShadow.shadowBlurRadius = 6
+            iconShadow.shadowOffset = NSSize(width: 0, height: -2)
+            button.shadow = iconShadow
         }
         button.imageScaling = .scaleProportionallyUpOrDown
         button.imagePosition = button.image == nil ? .noImage : .imageAbove
@@ -186,8 +218,8 @@ final class LauncherPanel: NSPanel {
             }
             let chevron = NSImageView(image: NSImage(systemSymbolName: isOpen ? "chevron.down.circle.fill" : "chevron.right.circle.fill",
                                                      accessibilityDescription: nil)!)
-            chevron.contentTintColor = isOpen ? .controlAccentColor : .secondaryLabelColor
-            chevron.frame = NSRect(x: Self.buttonSize - 18, y: Self.buttonSize - 18, width: 14, height: 14)
+            chevron.contentTintColor = isOpen ? .controlAccentColor : (glassMode ? .secondaryLabelColor : .white)
+            chevron.frame = NSRect(x: Self.buttonSize - 16, y: Self.buttonSize - 16, width: 13, height: 13)
             button.addSubview(chevron)
         }
         if config.hasSecondAction, Self.activeToggles.contains(toggleKey(config, path: path)) {
@@ -207,7 +239,7 @@ final class LauncherPanel: NSPanel {
     private func hoverChanged(path: [Int], entered: Bool) {
         hoverTimer?.invalidate()
         guard entered else { return }
-        hoverTimer = Timer.scheduledTimer(withTimeInterval: Self.hoverDelay, repeats: false) { [weak self] _ in
+        hoverTimer = Timer.scheduledTimer(withTimeInterval: hoverDelay, repeats: false) { [weak self] _ in
             self?.applyHover(path)
         }
     }
@@ -277,7 +309,10 @@ final class LauncherPanel: NSPanel {
     }
 
     func showAtMouse() {
-        root = ConfigStore.load().buttons
+        let config = ConfigStore.load()
+        root = config.buttons
+        hoverDelay = config.effectiveHoverDelay
+        glassMode = config.glassBackground
         expanded = []
         rebuild()
         let mouse = NSEvent.mouseLocation

@@ -61,6 +61,10 @@ final class SettingsModel: ObservableObject {
     /// The whole button tree.
     @Published var buttons: [ButtonConfig] = []
     @Published var savedButtons: [ButtonConfig] = []
+    /// Panel settings (saved together with the buttons).
+    @Published var hoverDelay = AppConfig.defaultHoverDelay
+    @Published var glass = false
+    private var savedPanel: (Double, Bool) = (AppConfig.defaultHoverDelay, false)
     /// Collapsed groups (UI only).
     @Published var collapsed = Set<UUID>()
     /// Button (and whether the second action) for which a shortcut is being recorded.
@@ -70,7 +74,7 @@ final class SettingsModel: ObservableObject {
     @Published var dropTarget: DropTarget?
     private var recordMonitor: Any?
 
-    var isDirty: Bool { buttons != savedButtons }
+    var isDirty: Bool { buttons != savedButtons || hoverDelay != savedPanel.0 || glass != savedPanel.1 }
 
     // MARK: Tree
 
@@ -128,8 +132,12 @@ final class SettingsModel: ObservableObject {
 
     func reload() {
         stopRecording()
-        buttons = ConfigStore.load().buttons
+        let config = ConfigStore.load()
+        buttons = config.buttons
         savedButtons = buttons
+        hoverDelay = config.effectiveHoverDelay
+        glass = config.glassBackground
+        savedPanel = (hoverDelay, glass)
         collapsed = []
     }
 
@@ -142,8 +150,9 @@ final class SettingsModel: ObservableObject {
                 if let sc = b.parsedSecondShortcut { b.secondShortcut = sc.displayString }
             }
         }
-        ConfigStore.save(AppConfig(buttons: buttons))
+        ConfigStore.save(AppConfig(buttons: buttons, hoverDelay: hoverDelay, background: glass ? "glass" : "none"))
         savedButtons = buttons
+        savedPanel = (hoverDelay, glass)
     }
 
     // MARK: Editing
@@ -158,14 +167,8 @@ final class SettingsModel: ObservableObject {
         let depth = parentPath.count + 1
         if group && depth >= AppConfig.maxDepth { NSSound.beep(); return }
         let item = group ? ButtonConfig(name: t("settings.newGroup"), kind: .group) : ButtonConfig(name: "", kind: .app)
-        var added = false
-        Self.mutateList(&buttons, parent: parentPath[...]) { list in
-            guard list.count < AppConfig.maxButtons else { return }
-            list.append(item)
-            added = true
-        }
-        if added, let parent { collapsed.remove(parent) }
-        if !added { NSSound.beep() }
+        Self.mutateList(&buttons, parent: parentPath[...]) { $0.append(item) }
+        if let parent { collapsed.remove(parent) }
     }
 
     func remove(_ id: UUID) {
@@ -205,9 +208,7 @@ final class SettingsModel: ObservableObject {
         if zone == .into, targetNode.kind != .group { return false }
         let destDepth = destParent.count + 1
         if destDepth + item.height - 1 > AppConfig.maxDepth { return false }
-        let sameParent = Array(from.dropLast()) == destParent
-        let destCount = zone == .into ? (targetNode.children?.count ?? 0) : siblings(of: to).count
-        return sameParent || destCount < AppConfig.maxButtons
+        return true
     }
 
     func drop(_ id: UUID, on target: UUID, zone: DropZone) {
@@ -228,8 +229,7 @@ final class SettingsModel: ObservableObject {
 
     /// Move to the main level (at the end).
     func dropToRoot(_ id: UUID) {
-        guard let from = locate(id), from.count > 1, let item = node(id),
-              buttons.count < AppConfig.maxButtons else { return }
+        guard let from = locate(id), from.count > 1, let item = node(id) else { return }
         if recording?.id == id { stopRecording() }
         Self.mutateList(&buttons, parent: from.dropLast()[...]) { $0.remove(at: from.last!) }
         buttons.append(item)
@@ -336,23 +336,38 @@ struct SettingsView: View {
             }
 
             Divider()
+            // Panel appearance and behaviour.
+            HStack(spacing: 16) {
+                Text(t("settings.panel")).font(.headline)
+                Picker(t("settings.hoverDelay"), selection: $model.hoverDelay) {
+                    ForEach(AppConfig.hoverDelayChoices, id: \.self) { v in
+                        Text(t("settings.seconds", v.formatted(.number.precision(.fractionLength(0...2))))).tag(v)
+                    }
+                }
+                .fixedSize()
+                .help(t("settings.hoverDelayHelp"))
+                Picker(t("settings.background"), selection: $model.glass) {
+                    Text(t("settings.backgroundNone")).tag(false)
+                    Text(t("settings.backgroundGlass")).tag(true)
+                }
+                .fixedSize()
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+
+            Divider()
             HStack {
                 Button {
                     model.add()
                 } label: {
                     Label(t("settings.addButton"), systemImage: "plus")
                 }
-                .disabled(model.buttons.count >= AppConfig.maxButtons)
                 Button {
                     model.add(group: true)
                 } label: {
                     Label(t("settings.addGroup"), systemImage: "folder.badge.plus")
                 }
-                .disabled(model.buttons.count >= AppConfig.maxButtons)
-                Text("\(model.buttons.count) / \(AppConfig.maxButtons)")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .help(t("settings.countHelp"))
                 Button(t("settings.configFile")) {
                     NSWorkspace.shared.activateFileViewerSelecting([ConfigStore.fileURL])
                 }
@@ -466,7 +481,6 @@ struct ButtonRow: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button { model.add(into: id) } label: { Label(t("settings.addToGroup"), systemImage: "plus") }
-                        .disabled((button.children?.count ?? 0) >= AppConfig.maxButtons)
                         .help(t("settings.addToGroupHelp"))
                 }
 

@@ -9,7 +9,7 @@ Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se *
 ## Funkce
 
 - **Okénko u kurzoru** na zkratku **⌃⌥⌘M** (Control + Option + Command + M). Ikona myši v liště menu.
-- **Až 64 tlačítek** v každé úrovni, okénko je skládá do mřížky po 8.
+- **Libovolný počet tlačítek**, okénko je skládá do mřížky po 8. Ve výchozím stavu nemá okénko **žádné pozadí** – u kurzoru se objeví jen samotné ikony (volitelně na průhledném skle).
 - **Čtyři typy tlačítek:**
   - **Aplikace** – spustí vybranou aplikaci (`.app`).
   - **Zkratka** – pošle klávesovou zkratku do aktivní aplikace (např. `⌘⇧4`). Zkratka jde nahrát stiskem nebo napsat.
@@ -53,7 +53,7 @@ Pak spusť **ThumbDeck** z Aplikací. V liště menu se objeví ikona myši. Vol
 |---|---|
 | Otevřít / zavřít okénko | **⌃⌥⌘M**, nebo menu v liště → *Otevřít okénko* |
 | Spustit tlačítko | klik, nebo klávesa **1–9**, **0** = 10. tlačítko (v naposledy rozvinuté skupině) |
-| Rozvinout skupinu | **najeď na ni myší a chvilku počkej**, nebo na ni klikni – obsah se rozvine pod ni do barevného pruhu |
+| Rozvinout skupinu | **najeď na ni myší** (výchozí 1 s, nastavitelné v Nastavení), nebo na ni klikni – obsah se rozvine pod ni |
 | Sbalit skupinu | najeď na jiné tlačítko ve stejné úrovni, klikni znovu na skupinu, **Esc** nebo **Backspace** |
 | Zavřít | **Esc** (když není nic rozvinuté) nebo klik mimo okénko |
 | Vynutit druhou akci (stop) | **⌥ + klik** na tlačítko s druhým stiskem |
@@ -72,7 +72,9 @@ Menu v liště → **Nastavení tlačítek…** (⌘,).
 - Šipky **↑ ↓** posouvají o jedno místo, šipka u skupiny ji **sbalí / rozbalí**, koš tlačítko (nebo skupinu i s obsahem) smaže.
 - Změny se projeví po **Uložit** (⌘S). *Vrátit změny* je zahodí. Při zavření okna s neuloženými změnami se aplikace zeptá.
 
-Limity: nejvýš **3 úrovně** (hlavní + 2 vnořené skupiny) a **64 tlačítek** v každé úrovni. Přesun, který by limit překročil, nejde provést.
+- **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (0,25–5 s, výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*.
+
+Skupiny jdou vnořit nejvýš do **3 úrovní** (hlavní + 2 vnořené skupiny); přesun, který by šel hlouběji, nejde provést. Počet tlačítek omezený není.
 
 ### Klávesové zkratky
 
@@ -173,6 +175,8 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 | `url`, `secondURL` | odkaz a volitelný odkaz pro druhý stisk |
 | `children` | obsah skupiny |
 | `icon` | vlastní ikona: `sf:název-symbolu`, `emoji:🤖`, `file:/cesta/k/obrázku-nebo.app` |
+| `hoverDelay` *(nejvyšší úroveň)* | za kolik sekund se rozbalí skupina pod kurzorem (výchozí `1`) |
+| `background` *(nejvyšší úroveň)* | `none` (jen ikony, výchozí) nebo `glass` (sklo) |
 
 ## Struktura projektu
 
@@ -189,7 +193,7 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 | `Languages/*.json` | vestavěné překlady |
 | `build.sh` | sestavení, podpis, instalace a DMG |
 
-Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`), limity (`maxButtons`, `maxDepth`) v `Config.swift`.
+Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`), limit vnoření (`maxDepth`) v `Config.swift`.
 
 ## Licence
 

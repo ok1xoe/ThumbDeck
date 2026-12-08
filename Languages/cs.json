@@ -41,7 +41,6 @@
     "settings.useAsIcon": "Použít jako ikonu",
     "settings.addButton": "Přidat tlačítko",
     "settings.addGroup": "Přidat skupinu",
-    "settings.countHelp": "Tlačítek v hlavní úrovni (limit platí pro každou úroveň)",
     "settings.configFile": "Konfigurační soubor",
     "settings.revert": "Vrátit změny",
     "settings.dragHelp": "Táhni: na okraj řádku = před/za, doprostřed skupiny = do skupiny, pod seznam = do hlavní úrovně",
@@ -86,6 +85,13 @@
     "languages.errorNotJson": "Soubor není platný JSON: %@",
     "languages.errorMissingCode": "Soubor nemá kód jazyka (jazyk.kod).",
     "languages.errorBadCode": "Neplatný kód jazyka: %@",
-    "languages.errorMissingName": "Soubor nemá název jazyka (jazyk.nazev)."
+    "languages.errorMissingName": "Soubor nemá název jazyka (jazyk.nazev).",
+    "settings.panel": "Okénko:",
+    "settings.hoverDelay": "Rozbalit skupinu po",
+    "settings.hoverDelayHelp": "Jak dlouho musí kurzor stát na skupině, než se rozbalí",
+    "settings.seconds": "%@ s",
+    "settings.background": "Pozadí",
+    "settings.backgroundNone": "Žádné – jen ikony",
+    "settings.backgroundGlass": "Sklo"
   }
 }

@@ -77,11 +77,19 @@ extension ButtonConfig {
 }
 
 struct AppConfig: Codable, Equatable {
-    /// Maximum number of buttons in one level.
-    static let maxButtons = 64
     /// Maximum number of hierarchy levels (main + nested groups).
     static let maxDepth = 3
     var buttons: [ButtonConfig]
+    /// Seconds of hovering before a group unfolds (nil = default).
+    var hoverDelay: Double?
+    /// Panel background: "none" (icons only, default) or "glass".
+    var background: String?
+
+    static let defaultHoverDelay = 1.0
+    static let hoverDelayChoices: [Double] = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5]
+
+    var effectiveHoverDelay: Double { hoverDelay ?? Self.defaultHoverDelay }
+    var glassBackground: Bool { background == "glass" }
 
     static var `default`: AppConfig { AppConfig(buttons: [
         ButtonConfig(name: t("defaults.screenshot"), kind: .shortcut, shortcut: "⌘⇧4"),
@@ -118,11 +126,7 @@ enum ConfigStore {
             return .default
         }
         do {
-            var config = try JSONDecoder().decode(AppConfig.self, from: data)
-            if config.buttons.count > AppConfig.maxButtons {
-                config.buttons = Array(config.buttons.prefix(AppConfig.maxButtons))
-            }
-            return config
+            return try JSONDecoder().decode(AppConfig.self, from: data)
         } catch {
             NSLog("ThumbDeck: invalid config \(fileURL.path): \(error)")
             return .default

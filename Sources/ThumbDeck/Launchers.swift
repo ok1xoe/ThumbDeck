@@ -38,29 +38,32 @@ extension ButtonConfig {
     }
 
     var icon: NSImage? {
-        if let custom = Self.image(forIconSpec: customIcon) { return custom }
+        if let custom = Self.image(forIconSpec: customIcon, tint: tileColor) { return custom }
         return defaultIcon
     }
 
+    /// Tile colour for symbol icons, by kind.
+    var tileColor: NSColor {
+        switch kind {
+        case .app: return .systemGray
+        case .shortcut: return .systemGray
+        case .url: return .systemIndigo
+        case .group: return .systemBlue
+        }
+    }
+
     /// Image for a custom icon spec ("sf:…", "emoji:…", "file:…").
-    static func image(forIconSpec spec: String?) -> NSImage? {
+    /// Symbols and emoji are drawn on an app-icon-like tile, so that they have the same visual size as app icons.
+    static func image(forIconSpec spec: String?, tint: NSColor = .systemBlue) -> NSImage? {
         guard let spec, let colon = spec.firstIndex(of: ":") else { return nil }
         let kind = spec[..<colon], value = String(spec[spec.index(after: colon)...])
         guard !value.isEmpty else { return nil }
         switch kind {
         case "sf":
-            return NSImage(systemSymbolName: value, accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(pointSize: 32, weight: .regular))
+            guard NSImage(systemSymbolName: value, accessibilityDescription: nil) != nil else { return nil }
+            return tile(symbol: value, color: tint)
         case "emoji":
-            let size = NSSize(width: 64, height: 64)
-            return NSImage(size: size, flipped: false) { rect in
-                let font = NSFont.systemFont(ofSize: 50)
-                let text = value as NSString
-                let attrs: [NSAttributedString.Key: Any] = [.font: font]
-                let t = text.size(withAttributes: attrs)
-                text.draw(at: NSPoint(x: (rect.width - t.width) / 2, y: (rect.height - t.height) / 2), withAttributes: attrs)
-                return true
-            }
+            return tile(emoji: value, color: NSColor(white: 0.93, alpha: 1))
         case "file":
             var isDir: ObjCBool = false
             guard FileManager.default.fileExists(atPath: value, isDirectory: &isDir) else { return nil }
@@ -71,21 +74,46 @@ extension ButtonConfig {
         }
     }
 
+    /// A rounded-square tile like a macOS app icon (same margins), with a white symbol or an emoji.
+    static func tile(symbol: String? = nil, emoji: String? = nil, color: NSColor) -> NSImage {
+        NSImage(size: NSSize(width: 128, height: 128), flipped: false) { rect in
+            // macOS app icons leave ~10 % transparent margin around the shape.
+            let shape = rect.insetBy(dx: 13, dy: 13)
+            let path = NSBezierPath(roundedRect: shape, xRadius: 24, yRadius: 24)
+            let top = color.blended(withFraction: 0.3, of: .white) ?? color
+            NSGradient(starting: top, ending: color)?.draw(in: path, angle: -90)
+            if let symbol,
+               let img = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+                .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 46, weight: .semibold)
+                    .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))) {
+                let s = img.size
+                img.draw(in: NSRect(x: rect.midX - s.width / 2, y: rect.midY - s.height / 2, width: s.width, height: s.height))
+            }
+            if let emoji {
+                let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 62)]
+                let text = emoji as NSString
+                let size = text.size(withAttributes: attrs)
+                text.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2), withAttributes: attrs)
+            }
+            return true
+        }
+    }
+
     var defaultIcon: NSImage? {
         switch kind {
         case .app:
             guard let url = appURL else { return nil }
             return NSWorkspace.shared.icon(forFile: url.path)
         case .shortcut:
-            return NSImage(systemSymbolName: "keyboard", accessibilityDescription: "Keyboard shortcut")
+            return Self.tile(symbol: "keyboard", color: tileColor)
         case .url:
             // Icon of the app that opens the link (e.g. Wispr Flow), otherwise a link symbol.
             if let target = openURL, let app = NSWorkspace.shared.urlForApplication(toOpen: target) {
                 return NSWorkspace.shared.icon(forFile: app.path)
             }
-            return NSImage(systemSymbolName: "link", accessibilityDescription: "Link")
+            return Self.tile(symbol: "link", color: tileColor)
         case .group:
-            return NSImage(systemSymbolName: "folder.fill", accessibilityDescription: "Group")
+            return Self.tile(symbol: "folder.fill", color: tileColor)
         }
     }
 

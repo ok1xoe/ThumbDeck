@@ -10,7 +10,7 @@ Press a hotkey – or the thumb button of your mouse – and a grid of icons app
 ## Features
 
 - **Panel at the cursor** on **⌃⌥⌘M** (Control + Option + Command + M). Menu bar icon (a mouse).
-- **Up to 64 buttons** per level, laid out in a grid of 8 per row.
+- **Any number of buttons**, laid out in a grid of 8 per row. By default the panel has **no background at all** – only the icons appear at the cursor (optionally on see-through glass).
 - **Four kinds of buttons:**
   - **App** – launches an application (`.app`).
   - **Shortcut** – sends a keyboard shortcut to the active app (e.g. `⌘⇧4`); record it by pressing it, or type it.
@@ -54,7 +54,7 @@ Then start **ThumbDeck** from Applications. A mouse icon appears in the menu bar
 |---|---|
 | Open / close the panel | **⌃⌥⌘M**, or menu bar → *Open panel* |
 | Run a button | click it, or press **1–9**, **0** = 10th button (in the most recently unfolded group) |
-| Unfold a group | **hover over it for a moment**, or click it – its buttons unfold below it in a coloured strip |
+| Unfold a group | **hover over it** (1 s by default, adjustable in Settings), or click it – its buttons unfold below it |
 | Fold a group | hover over another button on the same level, click the group again, **Esc** or **Backspace** |
 | Close | **Esc** (when nothing is unfolded) or click outside the panel |
 | Force the second action (stop) | **⌥ + click** a button with a second press |
@@ -73,7 +73,9 @@ Menu bar → **Button settings…** (⌘,).
 - **↑ ↓** move by one place, the arrow next to a group **folds / unfolds** it, the bin removes a button (or a group including its contents).
 - Changes take effect after **Save** (⌘S). *Revert changes* discards them. Closing the window with unsaved changes asks what to do.
 
-Limits: at most **3 levels** (top level + 2 nested groups) and **64 buttons** per level. A move that would exceed a limit is not possible.
+- **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (0.25–5 s, default 1 s); *Background* – *None – icons only* or *Glass*.
+
+Groups can be nested at most **3 levels** deep (top level + 2 nested groups); a move that would go deeper is not possible. The number of buttons is not limited.
 
 ### Keyboard shortcuts
 
@@ -174,6 +176,8 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 | `url`, `secondURL` | link and optional link for the second press |
 | `children` | contents of a group |
 | `icon` | custom icon: `sf:symbol-name`, `emoji:🤖`, `file:/path/to/image-or.app` |
+| `hoverDelay` *(top level)* | seconds before a hovered group unfolds (default `1`) |
+| `background` *(top level)* | `none` (icons only, default) or `glass` |
 
 ## Project structure
 
@@ -190,7 +194,7 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 | `Languages/*.json` | built-in translations |
 | `build.sh` | build, sign, install and DMG |
 
-The global hotkey is set in `main.swift` (`HotKey(keyCode:modifiers:)`), the limits (`maxButtons`, `maxDepth`) in `Config.swift`.
+The global hotkey is set in `main.swift` (`HotKey(keyCode:modifiers:)`), the nesting limit (`maxDepth`) in `Config.swift`.
 
 ## License
 
