@@ -1,6 +1,6 @@
 # ThumbDeck
 
-Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se **u kurzoru objeví okénko s ikonami**. Klik na ikonu spustí aplikaci, pošle klávesovou zkratku nebo otevře odkaz. Tlačítka jde seskupovat do skupin a každé může mít vlastní ikonu.
+Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se **kolem kurzoru objeví kruh ikon**. Klik na ikonu spustí aplikaci, pošle klávesovou zkratku nebo otevře odkaz. Tlačítka jde seskupovat do skupin, které se po najetí myší rozvinou do dalšího kruhu, a každé může mít vlastní ikonu.
 
 [English](README.md)
 
@@ -9,7 +9,8 @@ Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se *
 ## Funkce
 
 - **Okénko u kurzoru** na zkratku **⌃⌥⌘M** (Control + Option + Command + M). Ikona myši v liště menu.
-- **Libovolný počet tlačítek**, okénko je skládá do mřížky po 8. Ve výchozím stavu nemá okénko **žádné pozadí** – u kurzoru se objeví jen samotné ikony (volitelně na průhledném skle).
+- **Kruhové rozložení kolem kurzoru** – tlačítka jsou v rozích pravidelného mnohoúhelníku (4 = čtverec, 5 = pětiúhelník … mnoho = kruh); skupina se rozvine do dalšího, většího soustředného prstence. Počet tlačítek není omezený.
+- **Bez pozadí** – ve výchozím stavu se objeví jen samotné ikony (volitelně na skle s nastavitelnou průhledností). Po najetí na ikonu se ukáže její název.
 - **Čtyři typy tlačítek:**
   - **Aplikace** – spustí vybranou aplikaci (`.app`).
   - **Zkratka** – pošle klávesovou zkratku do aktivní aplikace (např. `⌘⇧4`). Zkratka jde nahrát stiskem nebo napsat.
@@ -52,8 +53,9 @@ Pak spusť **ThumbDeck** z Aplikací. V liště menu se objeví ikona myši. Vol
 | Akce | Jak |
 |---|---|
 | Otevřít / zavřít okénko | **⌃⌥⌘M**, nebo menu v liště → *Otevřít okénko* |
-| Spustit tlačítko | klik, nebo klávesa **1–9**, **0** = 10. tlačítko (v naposledy rozvinuté skupině) |
-| Rozvinout skupinu | **najeď na ni myší** (výchozí 1 s, nastavitelné v Nastavení), nebo na ni klikni – obsah se rozvine pod ni |
+| Zjistit, co tlačítko dělá | najeď na něj – pod ním se ukáže název |
+| Spustit tlačítko | klik, nebo klávesa **1–9**, **0** = 10. tlačítko, po směru hodin od horního (v naposledy rozvinutém prstenci) |
+| Rozvinout skupinu | **najeď na ni myší** (výchozí 1 s, nastavitelné v Nastavení), nebo na ni klikni – obsah se rozvine do dalšího prstence za skupinou |
 | Sbalit skupinu | najeď na jiné tlačítko ve stejné úrovni, klikni znovu na skupinu, **Esc** nebo **Backspace** |
 | Zavřít | **Esc** (když není nic rozvinuté) nebo klik mimo okénko |
 | Vynutit druhou akci (stop) | **⌥ + klik** na tlačítko s druhým stiskem |
@@ -72,7 +74,7 @@ Menu v liště → **Nastavení tlačítek…** (⌘,).
 - Šipky **↑ ↓** posouvají o jedno místo, šipka u skupiny ji **sbalí / rozbalí**, koš tlačítko (nebo skupinu i s obsahem) smaže.
 - Změny se projeví po **Uložit** (⌘S). *Vrátit změny* je zahodí. Při zavření okna s neuloženými změnami se aplikace zeptá.
 
-- **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (0,25–5 s, výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*.
+- **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (0,25–5 s, výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*; u skla i *Průhlednost* 0–100 % (0 = plné, 100 = úplně průhledné).
 
 Skupiny jdou vnořit nejvýš do **3 úrovní** (hlavní + 2 vnořené skupiny); přesun, který by šel hlouběji, nejde provést. Počet tlačítek omezený není.
 
@@ -177,6 +179,7 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 | `icon` | vlastní ikona: `sf:název-symbolu`, `emoji:🤖`, `file:/cesta/k/obrázku-nebo.app` |
 | `hoverDelay` *(nejvyšší úroveň)* | za kolik sekund se rozbalí skupina pod kurzorem (výchozí `1`) |
 | `background` *(nejvyšší úroveň)* | `none` (jen ikony, výchozí) nebo `glass` (sklo) |
+| `glassTransparency` *(nejvyšší úroveň)* | průhlednost skla 0–100 % (výchozí `25`) |
 
 ## Struktura projektu
 
@@ -184,7 +187,7 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 |---|---|
 | `Sources/ThumbDeck/main.swift` | start aplikace, ikona v liště, globální zkratka, menu |
 | `Sources/ThumbDeck/HotKey.swift` | globální klávesová zkratka (Carbon) |
-| `Sources/ThumbDeck/LauncherPanel.swift` | plovoucí okénko s mřížkou tlačítek a skupinami |
+| `Sources/ThumbDeck/LauncherPanel.swift` | kruhové okénko: prstence tlačítek, rozbalování skupin, popisky |
 | `Sources/ThumbDeck/Config.swift` | model konfigurace, načítání a ukládání JSON |
 | `Sources/ThumbDeck/Launchers.swift` | provedení akcí tlačítek, ikony |
 | `Sources/ThumbDeck/KeyShortcut.swift` | parsování, zobrazení a odesílání klávesových zkratek |

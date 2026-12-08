@@ -1,7 +1,7 @@
 # ThumbDeck
 
 **A tiny macOS launcher that pops up a deck of buttons right at your mouse pointer.**
-Press a hotkey – or the thumb button of your mouse – and a grid of icons appears at the cursor. Each button launches an app, sends a keyboard shortcut or opens a link. Buttons can be organised into groups that unfold when you hover over them.
+Press a hotkey – or the thumb button of your mouse – and a ring of icons appears around the cursor. Each button launches an app, sends a keyboard shortcut or opens a link. Buttons can be organised into groups that unfold into a further ring when you hover over them.
 
 [Česky](README.cs.md)
 
@@ -10,7 +10,8 @@ Press a hotkey – or the thumb button of your mouse – and a grid of icons app
 ## Features
 
 - **Panel at the cursor** on **⌃⌥⌘M** (Control + Option + Command + M). Menu bar icon (a mouse).
-- **Any number of buttons**, laid out in a grid of 8 per row. By default the panel has **no background at all** – only the icons appear at the cursor (optionally on see-through glass).
+- **Radial layout around the cursor** – the buttons sit on the corners of a regular polygon (4 = square, 5 = pentagon … many = circle); a group unfolds into the next, larger concentric ring. Any number of buttons.
+- **No background** by default – only the icons appear (optionally on glass with adjustable transparency). Hovering an icon shows its name.
 - **Four kinds of buttons:**
   - **App** – launches an application (`.app`).
   - **Shortcut** – sends a keyboard shortcut to the active app (e.g. `⌘⇧4`); record it by pressing it, or type it.
@@ -53,8 +54,9 @@ Then start **ThumbDeck** from Applications. A mouse icon appears in the menu bar
 | Action | How |
 |---|---|
 | Open / close the panel | **⌃⌥⌘M**, or menu bar → *Open panel* |
-| Run a button | click it, or press **1–9**, **0** = 10th button (in the most recently unfolded group) |
-| Unfold a group | **hover over it** (1 s by default, adjustable in Settings), or click it – its buttons unfold below it |
+| See what a button does | hover over it – its name appears under it |
+| Run a button | click it, or press **1–9**, **0** = 10th button, clockwise from the top (in the most recently unfolded ring) |
+| Unfold a group | **hover over it** (1 s by default, adjustable in Settings), or click it – its buttons unfold on the next ring, behind the group |
 | Fold a group | hover over another button on the same level, click the group again, **Esc** or **Backspace** |
 | Close | **Esc** (when nothing is unfolded) or click outside the panel |
 | Force the second action (stop) | **⌥ + click** a button with a second press |
@@ -73,7 +75,7 @@ Menu bar → **Button settings…** (⌘,).
 - **↑ ↓** move by one place, the arrow next to a group **folds / unfolds** it, the bin removes a button (or a group including its contents).
 - Changes take effect after **Save** (⌘S). *Revert changes* discards them. Closing the window with unsaved changes asks what to do.
 
-- **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (0.25–5 s, default 1 s); *Background* – *None – icons only* or *Glass*.
+- **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (0.25–5 s, default 1 s); *Background* – *None – icons only* or *Glass*; with glass also *Transparency* 0–100 % (0 = solid, 100 = fully transparent).
 
 Groups can be nested at most **3 levels** deep (top level + 2 nested groups); a move that would go deeper is not possible. The number of buttons is not limited.
 
@@ -178,6 +180,7 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 | `icon` | custom icon: `sf:symbol-name`, `emoji:🤖`, `file:/path/to/image-or.app` |
 | `hoverDelay` *(top level)* | seconds before a hovered group unfolds (default `1`) |
 | `background` *(top level)* | `none` (icons only, default) or `glass` |
+| `glassTransparency` *(top level)* | glass transparency 0–100 % (default `25`) |
 
 ## Project structure
 
@@ -185,7 +188,7 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 |---|---|
 | `Sources/ThumbDeck/main.swift` | app start, menu bar icon and menus, global hotkey |
 | `Sources/ThumbDeck/HotKey.swift` | global keyboard shortcut (Carbon) |
-| `Sources/ThumbDeck/LauncherPanel.swift` | the floating panel with the grid of buttons and unfolding groups |
+| `Sources/ThumbDeck/LauncherPanel.swift` | the radial panel: rings of buttons, unfolding groups, name labels |
 | `Sources/ThumbDeck/Config.swift` | configuration model, loading and saving JSON |
 | `Sources/ThumbDeck/Launchers.swift` | performing button actions, icons |
 | `Sources/ThumbDeck/KeyShortcut.swift` | parsing, displaying and sending keyboard shortcuts |

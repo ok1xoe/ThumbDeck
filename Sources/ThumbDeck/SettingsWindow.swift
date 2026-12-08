@@ -64,7 +64,8 @@ final class SettingsModel: ObservableObject {
     /// Panel settings (saved together with the buttons).
     @Published var hoverDelay = AppConfig.defaultHoverDelay
     @Published var glass = false
-    private var savedPanel: (Double, Bool) = (AppConfig.defaultHoverDelay, false)
+    @Published var transparency = Double(AppConfig.defaultGlassTransparency)
+    private var savedPanel: (Double, Bool, Double) = (AppConfig.defaultHoverDelay, false, Double(AppConfig.defaultGlassTransparency))
     /// Collapsed groups (UI only).
     @Published var collapsed = Set<UUID>()
     /// Button (and whether the second action) for which a shortcut is being recorded.
@@ -74,7 +75,7 @@ final class SettingsModel: ObservableObject {
     @Published var dropTarget: DropTarget?
     private var recordMonitor: Any?
 
-    var isDirty: Bool { buttons != savedButtons || hoverDelay != savedPanel.0 || glass != savedPanel.1 }
+    var isDirty: Bool { buttons != savedButtons || hoverDelay != savedPanel.0 || glass != savedPanel.1 || transparency != savedPanel.2 }
 
     // MARK: Tree
 
@@ -137,7 +138,8 @@ final class SettingsModel: ObservableObject {
         savedButtons = buttons
         hoverDelay = config.effectiveHoverDelay
         glass = config.glassBackground
-        savedPanel = (hoverDelay, glass)
+        transparency = Double(config.effectiveGlassTransparency)
+        savedPanel = (hoverDelay, glass, transparency)
         collapsed = []
     }
 
@@ -150,9 +152,10 @@ final class SettingsModel: ObservableObject {
                 if let sc = b.parsedSecondShortcut { b.secondShortcut = sc.displayString }
             }
         }
-        ConfigStore.save(AppConfig(buttons: buttons, hoverDelay: hoverDelay, background: glass ? "glass" : "none"))
+        ConfigStore.save(AppConfig(buttons: buttons, hoverDelay: hoverDelay, background: glass ? "glass" : "none",
+                                   glassTransparency: Int(transparency.rounded())))
         savedButtons = buttons
-        savedPanel = (hoverDelay, glass)
+        savedPanel = (hoverDelay, glass, transparency)
     }
 
     // MARK: Editing
@@ -351,6 +354,18 @@ struct SettingsView: View {
                     Text(t("settings.backgroundGlass")).tag(true)
                 }
                 .fixedSize()
+                if model.glass {
+                    // Transparency of the glass, 0–100 %.
+                    HStack(spacing: 6) {
+                        Text(t("settings.transparency"))
+                        Slider(value: $model.transparency, in: 0...100, step: 5)
+                            .frame(width: 140)
+                        Text(t("settings.percent", Int(model.transparency.rounded())))
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                    .help(t("settings.transparencyHelp"))
+                }
                 Spacer()
             }
             .padding(.horizontal, 12)

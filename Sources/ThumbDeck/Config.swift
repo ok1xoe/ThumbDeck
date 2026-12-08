@@ -84,12 +84,17 @@ struct AppConfig: Codable, Equatable {
     var hoverDelay: Double?
     /// Panel background: "none" (icons only, default) or "glass".
     var background: String?
+    /// Transparency of the glass in per cent: 0 = solid glass, 100 = fully transparent (nil = default).
+    var glassTransparency: Int?
 
     static let defaultHoverDelay = 1.0
     static let hoverDelayChoices: [Double] = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5]
 
     var effectiveHoverDelay: Double { hoverDelay ?? Self.defaultHoverDelay }
     var glassBackground: Bool { background == "glass" }
+    static let defaultGlassTransparency = 25
+    /// Glass transparency clamped to 0…100.
+    var effectiveGlassTransparency: Int { min(100, max(0, glassTransparency ?? Self.defaultGlassTransparency)) }
 
     static var `default`: AppConfig { AppConfig(buttons: [
         ButtonConfig(name: t("defaults.screenshot"), kind: .shortcut, shortcut: "⌘⇧4"),

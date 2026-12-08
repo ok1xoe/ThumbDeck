@@ -92,6 +92,9 @@
     "settings.seconds": "%@ s",
     "settings.background": "Background",
     "settings.backgroundNone": "None – icons only",
-    "settings.backgroundGlass": "Glass"
+    "settings.backgroundGlass": "Glass",
+    "settings.transparency": "Transparency",
+    "settings.percent": "%d %%",
+    "settings.transparencyHelp": "0 % = solid glass, 100 % = fully transparent"
   }
 }

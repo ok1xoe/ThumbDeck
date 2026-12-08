@@ -92,6 +92,9 @@
     "settings.seconds": "%@ s",
     "settings.background": "Pozadí",
     "settings.backgroundNone": "Žádné – jen ikony",
-    "settings.backgroundGlass": "Sklo"
+    "settings.backgroundGlass": "Sklo",
+    "settings.transparency": "Průhlednost",
+    "settings.percent": "%d %%",
+    "settings.transparencyHelp": "0 % = plné sklo, 100 % = úplně průhledné"
   }
 }
