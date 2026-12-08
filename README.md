@@ -3,7 +3,11 @@
 **A tiny macOS launcher that pops up a deck of buttons right at your mouse pointer.**
 Press a hotkey – or the thumb button of your mouse – and a ring of icons appears around the cursor. Each button launches an app, sends a keyboard shortcut or opens a link. Buttons can be organised into groups that unfold into a further ring when you hover over them.
 
-[Česky](README.cs.md)
+[Česky](README.cs.md) · [Website](https://ok1xoe.dev/thumbdeck/) · [**Download**](https://github.com/ok1xoe/ThumbDeck/releases/latest)
+
+Free and open source under the [GPL-3.0](LICENSE).
+
+![ThumbDeck: app icons in a ring around the mouse pointer](docs/screenshots/01-panel.png)
 
 ---
 
@@ -25,10 +29,21 @@ Press a hotkey – or the thumb button of your mouse – and a ring of icons app
 
 ## Requirements
 
-- macOS 13 Ventura or newer
-- To build: Xcode Command Line Tools (Swift 5.9+)
+- macOS 13 Ventura or newer, Apple silicon or Intel
+- To build from source: Xcode Command Line Tools (Swift 5.9+)
 
 ## Installation
+
+### Download (recommended)
+
+1. Download **ThumbDeck.dmg** from the [latest release](https://github.com/ok1xoe/ThumbDeck/releases/latest).
+2. Open the DMG and drag **ThumbDeck** onto **Applications**.
+3. Start ThumbDeck from Applications. Because the app is not notarized by Apple, macOS says it *cannot be verified*:
+   click **Done**, open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to the ThumbDeck message, then confirm.
+   You only have to do this once. (Alternatively, in Terminal: `xattr -dr com.apple.quarantine /Applications/ThumbDeck.app`.)
+4. A mouse icon appears in the menu bar. Press **⌃⌥⌘M** – the panel appears at the pointer. Use **Launch at login** in the menu to start it automatically.
+
+### Build from source
 
 ```sh
 git clone https://github.com/ok1xoe/ThumbDeck.git
@@ -38,7 +53,7 @@ cd ThumbDeck
 
 `build.sh`:
 
-1. builds the app (`swift build -c release`),
+1. builds a universal app for Apple silicon and Intel (`swift build -c release --arch arm64 --arch x86_64`),
 2. assembles `build/ThumbDeck.app` (including the language files) and signs it – with your **Apple Development** certificate if there is one in your keychain, otherwise ad-hoc,
 3. quits a running ThumbDeck and installs it to `/Applications`,
 4. creates an installer disk image `build/ThumbDeck.dmg`.
@@ -198,9 +213,13 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 | `Sources/ThumbDeck/Languages.swift` | interface languages: loading, import, templates |
 | `Languages/*.json` | built-in translations |
 | `build.sh` | build, sign, install and DMG |
+| `Resources/AppIcon-1024.png`, `scripts/make-icon.swift` | app icon and the script that draws it |
+| `appstore/` | Mac App Store materials: texts (`manifest.json`), screenshots, XcodeGen project (`project.yml`), entitlements, privacy manifest |
+| `docs/screenshots/` | screenshots |
 
 The global hotkey is set in `main.swift` (`HotKey(keyCode:modifiers:)`).
 
 ## License
 
-[MIT](LICENSE)
+ThumbDeck is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License v3.0](LICENSE) (GPL-3.0). © 2026 Tomáš Kaplan, OK1XOE.

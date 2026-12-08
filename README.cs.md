@@ -2,7 +2,11 @@
 
 Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se **kolem kurzoru objeví kruh ikon**. Klik na ikonu spustí aplikaci, pošle klávesovou zkratku nebo otevře odkaz. Tlačítka jde seskupovat do skupin, které se po najetí myší rozvinou do dalšího kruhu, a každé může mít vlastní ikonu.
 
-[English](README.md)
+[English](README.md) · [Web](https://ok1xoe.dev/thumbdeck/) · [**Stáhnout**](https://github.com/ok1xoe/ThumbDeck/releases/latest)
+
+Zdarma a open source pod licencí [GPL-3.0](LICENSE).
+
+![ThumbDeck: ikony aplikací v kruhu kolem kurzoru](docs/screenshots/01-panel.png)
 
 ---
 
@@ -24,10 +28,21 @@ Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se *
 
 ## Požadavky
 
-- macOS 13 Ventura nebo novější
-- Pro sestavení: Xcode Command Line Tools (Swift 5.9+)
+- macOS 13 Ventura nebo novější, Apple silicon i Intel
+- Pro sestavení ze zdrojáků: Xcode Command Line Tools (Swift 5.9+)
 
 ## Instalace
+
+### Stažení (doporučeno)
+
+1. Stáhni **ThumbDeck.dmg** z [posledního vydání](https://github.com/ok1xoe/ThumbDeck/releases/latest).
+2. Otevři DMG a přetáhni **ThumbDeck** do **Aplikací**.
+3. Spusť ThumbDeck z Aplikací. Aplikace není notarizovaná Applem, takže macOS hlásí, že ji *nelze ověřit*:
+   klikni na **Hotovo**, otevři **Nastavení systému › Soukromí a zabezpečení**, sjeď dolů a u hlášky o ThumbDecku klikni na **Přesto otevřít**, pak potvrď.
+   Stačí to udělat jednou. (Případně v Terminálu: `xattr -dr com.apple.quarantine /Applications/ThumbDeck.app`.)
+4. V liště menu se objeví ikona myši. Stiskni **⌃⌥⌘M** – u kurzoru se objeví okénko. Volbou **Spouštět po přihlášení** v menu se bude spouštět automaticky.
+
+### Sestavení ze zdrojáků
 
 ```sh
 git clone https://github.com/ok1xoe/ThumbDeck.git
@@ -37,7 +52,7 @@ cd ThumbDeck
 
 Skript `build.sh`:
 
-1. sestaví aplikaci (`swift build -c release`),
+1. sestaví univerzální aplikaci pro Apple silicon i Intel (`swift build -c release --arch arm64 --arch x86_64`),
 2. vytvoří `build/ThumbDeck.app` a podepíše ji – certifikátem **Apple Development**, pokud ho máš v klíčence, jinak dočasně (ad-hoc),
 3. ukončí běžící ThumbDeck a nainstaluje ji do `/Applications`,
 4. vytvoří instalační obraz `build/ThumbDeck.dmg`.
@@ -197,9 +212,13 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 | `Sources/ThumbDeck/Languages.swift` | jazyky rozhraní: načítání, import, šablony |
 | `Languages/*.json` | vestavěné překlady |
 | `build.sh` | sestavení, podpis, instalace a DMG |
+| `Resources/AppIcon-1024.png`, `scripts/make-icon.swift` | ikona aplikace a skript, který ji kreslí |
+| `appstore/` | podklady pro Mac App Store: texty (`manifest.json`), snímky, projekt XcodeGen (`project.yml`), entitlements, privacy manifest |
+| `docs/screenshots/` | snímky obrazovky |
 
 Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`).
 
 ## Licence
 
-[MIT](LICENSE)
+ThumbDeck je svobodný software: můžeš ho šířit a upravovat za podmínek licence
+[GNU General Public License v3.0](LICENSE) (GPL-3.0). © 2026 Tomáš Kaplan, OK1XOE.

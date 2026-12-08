@@ -1,0 +1,167 @@
+{
+ "name": "ThumbDeck",
+ "bundle_id": "cz.ok1xoe.ThumbDeck",
+ "author": "Tomáš Kaplan",
+ "support_email": "tomas.kaplan@gmail.com",
+ "github_repo": "https://github.com/ok1xoe/ThumbDeck",
+ "youtrack": "MOUSE-16",
+ "version": "1.0.0",
+ "min_macos": "13",
+ "price": "Free (zdarma) – open source, GPL-3.0",
+ "copyright": "2026 Tomáš Kaplan",
+ "category": {
+  "primary": "Utilities",
+  "secondary": "Productivity"
+ },
+ "app_privacy": "Data Not Collected (aplikace nic nesbírá ani neodesílá).",
+ "export_compliance": "No – the app uses no encryption (ITSAppUsesNonExemptEncryption = NO).",
+ "review_signin": "No account or sign-in is needed.",
+ "review_notes": "ThumbDeck is a launcher that runs in the menu bar (no Dock icon). Press Control-Option-Command-M (⌃⌥⌘M) anywhere: a ring of buttons appears around the mouse pointer. Click a button to open an app, send a keyboard shortcut or open a link. Hover over the blue \"group\" button for a moment and its contents unfold into the next ring. Buttons are edited in the menu bar icon › Button settings…. Users usually map a spare mouse button (e.g. the thumb button) to ⌃⌥⌘M in their mouse software; this is optional. The Accessibility permission is requested only when a keyboard-shortcut button is used for the first time (to send the shortcut to the frontmost app) or a start/stop button is used (to return the keyboard focus to where it was started). The app makes no network connections and collects no data.",
+ "screenshots_note": "macOS 2560×1600 (16:10), RGB bez průhlednosti, 4 snímky v docs/screenshots/. Vykreslené z vydaného sestavení 1.0.0 s ukázkovou konfigurací (anglické rozhraní).",
+ "screenshots": [
+  {
+   "file": "01-panel.png",
+   "title": "Your apps around the pointer"
+  },
+  {
+   "file": "02-groups.png",
+   "title": "Groups unfold into the next ring"
+  },
+  {
+   "file": "03-actions.png",
+   "title": "Apps, shortcuts, links – start and stop"
+  },
+  {
+   "file": "04-settings.png",
+   "title": "Set it up in a minute"
+  }
+ ],
+ "risks": [
+  "**Sandbox a Zpřístupnění.** Odesílání klávesových zkratek (CGEvent) a návrat fokusu (Accessibility API) v App Sandboxu nemusí fungovat a recenze to může odmítnout (pravidlo 2.4.5 – aplikace pro Mac App Store nesmí vyžadovat Zpřístupnění kvůli ovládání jiných aplikací bez dobrého důvodu). Před odesláním vyzkoušet sandboxové sestavení; v nejhorším případě v App Store verzi tlačítka typu Zkratka vypnout.",
+  "**Cizí URL schéma.** Ukázka diktování používá `wispr-flow://` (aplikace Wispr Flow); ve snímcích je jen jako „Dictation“ bez loga, v popisu se jméno neuvádí.",
+  "**Distribuce mimo App Store.** Verze na GitHubu je podepsaná certifikátem Apple Development, ne Developer ID, a není notarizovaná: uživatelé ji musí poprvé povolit v Nastavení systému › Soukromí a zabezpečení › Přesto otevřít. Pro hladkou instalaci by bylo potřeba Developer ID Application + notarizace.",
+  "**Název.** Ověřit, že „ThumbDeck“ není ochranná známka v třídě 9."
+ ],
+ "locales": {
+  "en-US": {
+   "title": "English (U.S.)",
+   "name": "ThumbDeck",
+   "subtitle": "App launcher at your pointer",
+   "promo": "Press your mouse's thumb button and your apps, keyboard shortcuts and links appear in a ring around the pointer. Free and open source.",
+   "description": "ThumbDeck puts your favourite apps, keyboard shortcuts and links one press away – right where your mouse pointer is.\n\nPress a global hotkey (⌃⌥⌘M), or map a spare mouse button such as the thumb button to it in your mouse software, and a ring of buttons appears around the pointer. Click one and it opens an app, sends a keyboard shortcut to the app you are working in, or opens a link. No travelling to the Dock, no hunting through menus.\n\nHOW IT WORKS\n• Buttons sit on the corners of a polygon around the pointer: four make a square, five a pentagon, many a circle.\n• Rest on a group for a moment and its buttons fan out into the next ring. Groups can be nested as deep as you like.\n• Hover over a button to see its name.\n• Keys 1–0 trigger buttons, Esc folds a group or closes the panel.\n\nBUTTON TYPES\n• App – opens any application.\n• Shortcut – sends a keyboard shortcut; record it by pressing the keys or type it in.\n• Link – opens a web page or an app's URL scheme.\n• Group – a folder of more buttons.\n\nSTART AND STOP WITH ONE BUTTON\nShortcuts and links can have an optional second action: the first press starts something (for example dictation), the second stops it. ThumbDeck remembers where the keyboard focus was when you started and puts it back before stopping, so the result lands where you began – even if you clicked elsewhere in the meantime.\n\nMAKE IT YOURS\n• Simple settings window with drag & drop and a tree of groups.\n• Custom icons: SF Symbols, emoji or your own image.\n• No background, or a glass disc with adjustable transparency.\n• Adjustable delay before groups unfold.\n• Launch at login.\n• English and Czech interface; add more languages with a simple JSON file.\n\nPRIVATE BY DESIGN\nThumbDeck runs in the menu bar, makes no network connections and collects no data. Your buttons are stored in a small JSON file on your Mac.\n\nFree and open source (GPL-3.0): github.com/ok1xoe/ThumbDeck",
+   "keywords": "launcher,mouse,thumb button,radial menu,pie menu,shortcut,hotkey,dictation,productivity,quick",
+   "whats_new": "First release."
+  }
+ },
+ "web": {
+  "title": "ThumbDeck – App Launcher at Your Mouse Pointer for macOS",
+  "h1": "ThumbDeck",
+  "eyebrow": "Utilities · macOS · Free & open source",
+  "tagline": "Your apps, shortcuts and links in a ring around the pointer.",
+  "description": "ThumbDeck is a free, open-source macOS launcher: press your mouse's thumb button and apps, keyboard shortcuts and links appear in a ring around the pointer.",
+  "lead": "Press the thumb button on your mouse – or a hotkey – and a ring of buttons appears right where the pointer is. One click opens an app, sends a keyboard shortcut or opens a link.",
+  "paragraphs": [
+   "Groups unfold into further rings when you rest on them, and a button can start something on the first press and stop it on the second – with the result landing where you started. ThumbDeck lives in the menu bar, needs no account, makes no network connections and is free under the GPL-3.0."
+  ],
+  "features": [
+   "Buttons in a ring around the pointer – square, pentagon, circle",
+   "Apps, keyboard shortcuts, links and groups",
+   "Groups unfold into the next ring, nested as deep as you like",
+   "Start / stop with one button; the focus returns to where you started",
+   "Custom icons: SF Symbols, emoji or your own image",
+   "Glass or no background, adjustable unfold delay",
+   "English and Czech, more languages via JSON files",
+   "Free and open source (GPL-3.0)"
+  ],
+  "spec": [
+   [
+    "Platform",
+    "macOS 13 Ventura or later<br><span class=\"pill\">Apple silicon &amp; Intel</span>"
+   ],
+   [
+    "Price",
+    "Free"
+   ],
+   [
+    "License",
+    "GPL-3.0"
+   ],
+   [
+    "Source",
+    "<a href=\"https://github.com/ok1xoe/ThumbDeck\" style=\"color:var(--signal)\">github.com/ok1xoe/ThumbDeck</a>"
+   ]
+  ],
+  "download_url": "https://github.com/ok1xoe/ThumbDeck/releases/latest",
+  "download_label": "Download for macOS (DMG)",
+  "manual_url": "https://github.com/ok1xoe/ThumbDeck#readme",
+  "images_dir": "/private/tmp/claude-501/s/679774428421/scratchpad/shots/webimg",
+  "hero": {
+   "file": "screenshot-01-panel.jpg",
+   "alt": "ThumbDeck: app icons in a ring around the mouse pointer"
+  },
+  "gallery": [
+   {
+    "file": "screenshot-02-groups.jpg",
+    "alt": "A group unfolded into a second ring",
+    "title": "Groups",
+    "desc": "Rest on a group and its buttons fan out into the next ring."
+   },
+   {
+    "file": "screenshot-03-actions.jpg",
+    "alt": "Panel with app, shortcut, link and dictation buttons",
+    "title": "Any action",
+    "desc": "Apps, keyboard shortcuts, links – and start / stop with one button."
+   },
+   {
+    "file": "screenshot-04-settings.jpg",
+    "alt": "ThumbDeck settings window with a tree of buttons and groups",
+    "title": "Settings",
+    "desc": "Drag & drop, groups, custom icons, glass background."
+   }
+  ],
+  "requirements": [
+   "macOS 13 Ventura or later",
+   "Apple silicon or Intel Mac",
+   "Optional: a mouse with a spare button (e.g. Logitech thumb button)"
+  ],
+  "faq": [
+   [
+    "macOS says the app “cannot be verified”. What now?",
+    "ThumbDeck is not notarized. Open it once, then go to <em>System Settings › Privacy &amp; Security</em> and click <em>Open Anyway</em>. You only need to do this once."
+   ],
+   [
+    "How do I open it with my mouse's thumb button?",
+    "In your mouse software (e.g. Logi Options+) assign the button the keyboard shortcut <em>⌃⌥⌘M</em> (Control-Option-Command-M). The hotkey works on its own too."
+   ],
+   [
+    "Why does it ask for Accessibility?",
+    "Only to send keyboard shortcuts to the app you are working in, and to return the keyboard focus to where a start / stop button was started. Apps and links work without it."
+   ],
+   [
+    "Where are my buttons stored?",
+    "In <em>~/Library/Application Support/ThumbDeck/config.json</em>. You can back it up or edit it by hand."
+   ],
+   [
+    "Does it collect any data?",
+    "No. ThumbDeck makes no network connections and collects nothing."
+   ]
+  ]
+ },
+ "privacy": {
+  "effective": "December 2026",
+  "on_device": [
+   "Your buttons and settings are stored only on your Mac (~/Library/Application Support/ThumbDeck/config.json).",
+   "ThumbDeck makes no network connections, contains no analytics and collects no personal data.",
+   "Links you put on buttons are opened by your default browser or the app that handles them; ThumbDeck itself sends nothing.",
+   "The Accessibility permission is used only to send the keyboard shortcuts you configured and to return the keyboard focus; nothing you type is read or stored."
+  ]
+ },
+ "xcode": {
+  "sources": "../Sources/ThumbDeck",
+  "team_id": "GN8G426WK4",
+  "entitlements": {
+   "com.apple.security.files.user-selected.read-only": true,
+   "com.apple.security.files.bookmarks.app-scope": true
+  }
+ }
+}

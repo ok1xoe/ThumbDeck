@@ -4,3 +4,4 @@
 /.remember/
 /.swiftpm/
 *.xcodeproj/xcuserdata/
+/appstore/*.xcodeproj/
