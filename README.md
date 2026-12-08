@@ -16,10 +16,10 @@ Press a hotkey – or the thumb button of your mouse – and a ring of icons app
   - **App** – launches an application (`.app`).
   - **Shortcut** – sends a keyboard shortcut to the active app (e.g. `⌘⇧4`); record it by pressing it, or type it.
   - **Link** – opens a URL: `https://…` or an app URL scheme (`wispr-flow://start-hands-free`).
-  - **Group** – a folder of more buttons, up to **3 levels** deep. In the panel it **unfolds below itself when you hover over it**.
+  - **Group** – a folder of more buttons; groups can be nested to any depth. In the panel it **unfolds into the next ring when you hover over it**.
 - **Second press** – a shortcut or link can have a second action; the button then works as a *start / stop* toggle (a red dot = running).
 - **Custom icons** – an SF Symbol, an emoji, an image or the icon of any app.
-- **Settings** window with the whole tree of buttons, **drag & drop** and numbering `6`, `6.1`, `6.1.1`.
+- **Settings** window with the whole tree of buttons, **drag & drop** and nested groups indented.
 - **Localised interface** – English (default) and Czech built in; more languages are added with a single JSON file, no rebuild needed (see [Translations](#translations)).
 - Configuration in a readable JSON file.
 
@@ -77,7 +77,7 @@ Menu bar → **Button settings…** (⌘,).
 
 - **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (type any value 0.1–10 s or pick a preset from ▾; default 1 s); *Background* – *None – icons only* or *Glass*; with glass also *Transparency* 0–100 % in 1 % steps – slider or typed value (0 = solid, 100 = fully transparent).
 
-Groups can be nested at most **3 levels** deep (top level + 2 nested groups); a move that would go deeper is not possible. The number of buttons is not limited.
+Neither the number of buttons nor the depth of nested groups is limited.
 
 ### Keyboard shortcuts
 
@@ -199,7 +199,7 @@ File: `~/Library/Application Support/ThumbDeck/config.json` (in Settings, the *C
 | `Languages/*.json` | built-in translations |
 | `build.sh` | build, sign, install and DMG |
 
-The global hotkey is set in `main.swift` (`HotKey(keyCode:modifiers:)`), the nesting limit (`maxDepth`) in `Config.swift`.
+The global hotkey is set in `main.swift` (`HotKey(keyCode:modifiers:)`).
 
 ## License
 

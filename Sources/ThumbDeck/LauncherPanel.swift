@@ -23,7 +23,7 @@ private final class HoverButton: NSButton {
 ///
 /// The top-level buttons sit on the corners of a regular polygon around the cursor (4 = square, 5 = pentagon,
 /// many = circle). Hovering a group (or clicking it) unfolds its contents on the next, larger concentric ring –
-/// an arc centred on the group's angle, or a full ring when there are many buttons. A third level works the same.
+/// an arc centred on the group's angle, or a full ring when there are many buttons. Deeper levels work the same.
 /// The window has a fixed size for the whole tree, so it never moves while groups unfold.
 final class LauncherPanel: NSPanel {
     private static let buttonSize: CGFloat = 46
@@ -37,10 +37,10 @@ final class LauncherPanel: NSPanel {
 
     /// The whole configuration.
     private var root: [ButtonConfig] = []
-    /// Unfolded groups: index in the top level, optionally index within that group (2nd level).
+    /// Unfolded groups: index in the top level, then the index within each unfolded group, level by level.
     private var expanded: [Int] = []
     private var hoverTimer: Timer?
-    /// Radii of the rings (levels 1–3) for the current configuration.
+    /// Radii of the rings (one per level of the tree) for the current configuration.
     private var radii: [CGFloat] = []
     /// Paths that were visible after the last rebuild – new ones are animated in.
     private var visiblePaths = Set<[Int]>()
@@ -112,17 +112,17 @@ final class LauncherPanel: NSPanel {
     /// Radii of the three rings for the current tree: the first by the number of top-level buttons,
     /// each further one ≥ 10 % larger, clear of the previous ring, and big enough for its largest group.
     private func computeRadii() -> [CGFloat] {
-        let r1 = max(Self.minRadius, Self.fullRingRadius(root.count))
-        let level2 = root.filter { $0.kind == .group }.map { $0.children ?? [] }
-        let level3 = level2.flatMap { $0 }.filter { $0.kind == .group }.map { $0.children ?? [] }
-        func next(_ prev: CGFloat, _ groups: [[ButtonConfig]]) -> CGFloat {
+        var radii = [max(Self.minRadius, Self.fullRingRadius(root.count))]
+        // Groups can be nested without limit: one ring per level of the tree.
+        var groups = root.filter { $0.kind == .group }.map { $0.children ?? [] }
+        while !groups.isEmpty {
+            let prev = radii.last!
             let base = max(prev * Self.ringGrowth, prev + Self.pitch + 8)
             let needed = groups.map { Self.arcFullRadius($0.count) }.max() ?? 0
-            return max(base, needed)
+            radii.append(max(base, needed))
+            groups = groups.flatMap { $0 }.filter { $0.kind == .group }.map { $0.children ?? [] }
         }
-        let r2 = next(r1, level2)
-        let r3 = next(r2, level3)
-        return [r1, r2, r3]
+        return radii
     }
 
     /// Radius from which an arc of `count` icons would need the full circle (beyond it they fit on an arc).

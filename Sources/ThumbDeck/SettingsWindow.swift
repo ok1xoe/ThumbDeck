@@ -54,7 +54,6 @@ struct TreeRow: Identifiable {
     let id: UUID
     let path: [Int]          // indices from the root
     var depth: Int { path.count }   // 1 = main level
-    var number: String { path.map { String($0 + 1) }.joined(separator: ".") }
 }
 
 final class SettingsModel: ObservableObject {
@@ -167,8 +166,6 @@ final class SettingsModel: ObservableObject {
             guard let p = locate(parent) else { return }
             parentPath = p
         }
-        let depth = parentPath.count + 1
-        if group && depth >= AppConfig.maxDepth { NSSound.beep(); return }
         let item = group ? ButtonConfig(name: t("settings.newGroup"), kind: .group) : ButtonConfig(name: "", kind: .app)
         Self.mutateList(&buttons, parent: parentPath[...]) { $0.append(item) }
         if let parent { collapsed.remove(parent) }
@@ -202,15 +199,12 @@ final class SettingsModel: ObservableObject {
 
     // MARK: Drag & drop
 
-    /// Can `id` be dropped on `target` in the given zone (depth, count, not into itself)?
+    /// Can `id` be dropped on `target` in the given zone (only into a group, never into its own subtree)?
+    /// Groups can be nested without limit.
     func canDrop(_ id: UUID, on target: UUID, zone: DropZone) -> Bool {
-        guard id != target, let from = locate(id), let to = locate(target),
-              let item = node(id), let targetNode = node(target) else { return false }
+        guard id != target, let from = locate(id), let to = locate(target), let targetNode = node(target) else { return false }
         if to.starts(with: from) { return false } // into its own subtree
-        let destParent: [Int] = zone == .into ? to : Array(to.dropLast())
         if zone == .into, targetNode.kind != .group { return false }
-        let destDepth = destParent.count + 1
-        if destDepth + item.height - 1 > AppConfig.maxDepth { return false }
         return true
     }
 
@@ -435,7 +429,11 @@ struct ButtonRow: View {
     private static let nameWidth: CGFloat = 260
     private static let kindWidth: CGFloat = 118
     /// Where the action editor column starts (indent + handle + chevron + number + icon + name + kind + spacing).
-    private static let editorOffset: CGFloat = nameWidth + 16 + 14 + 44 + 32 + kindWidth + 6 * 8
+    /// Deep levels keep at least this much room for the name (then the columns stop lining up).
+    private static let minNameWidth: CGFloat = 140
+    private static func editorOffset(indent: CGFloat) -> CGFloat {
+        max(minNameWidth, nameWidth - indent) + indent + 16 + 14 + 32 + kindWidth + 5 * 8
+    }
     private var id: UUID { row.id }
 
     private var binding: Binding<ButtonConfig> {
@@ -444,7 +442,6 @@ struct ButtonRow: View {
             set: { new in
                 guard let old = model.node(id) else { return }
                 // A group can't be created at the deepest level, nor removed while it has contents.
-                if new.kind == .group, old.kind != .group, row.depth >= AppConfig.maxDepth { NSSound.beep(); return }
                 if old.kind == .group, new.kind != .group, !(old.children ?? []).isEmpty { NSSound.beep(); return }
                 model.update(id) { $0 = new }
             })
@@ -478,23 +475,16 @@ struct ButtonRow: View {
                     Color.clear.frame(width: 14, height: 1)
                 }
 
-                Text(row.number)
-                    .font(.system(size: 13, weight: .bold))
-                    .monospacedDigit()
-                    .frame(width: 44, alignment: .leading)
-
                 IconPicker(model: model, id: id, image: button.icon, hasCustom: button.customIcon != nil)
 
                 TextField(t("settings.name"), text: binding.name)
-                    .frame(width: Self.nameWidth - indent)
+                    .frame(width: max(Self.minNameWidth, Self.nameWidth - indent))
 
                 Picker("", selection: binding.kind) {
                     Text(t("kind.app")).tag(ActionKind.app)
                     Text(t("kind.shortcut")).tag(ActionKind.shortcut)
                     Text(t("kind.url")).tag(ActionKind.url)
-                    if row.depth < AppConfig.maxDepth || button.kind == .group {
-                        Text(t("kind.group")).tag(ActionKind.group)
-                    }
+                    Text(t("kind.group")).tag(ActionKind.group)
                 }
                 .pickerStyle(.menu)
                 .labelsHidden()
@@ -535,7 +525,7 @@ struct ButtonRow: View {
                 HStack(spacing: 8) {
                     Text(t("settings.secondPress"))
                         .foregroundStyle(.secondary)
-                        .frame(width: Self.editorOffset, alignment: .trailing)
+                        .frame(width: Self.editorOffset(indent: indent), alignment: .trailing)
                         .help(t("settings.secondPressHelp"))
                     if button.kind == .shortcut {
                         shortcutEditor(\.secondShortcut, second: true)

@@ -15,10 +15,10 @@ Malý spouštěč pro macOS: na klávesovou zkratku (nebo tlačítko myši) se *
   - **Aplikace** – spustí vybranou aplikaci (`.app`).
   - **Zkratka** – pošle klávesovou zkratku do aktivní aplikace (např. `⌘⇧4`). Zkratka jde nahrát stiskem nebo napsat.
   - **Odkaz** – otevře URL, např. `https://…` nebo URL schéma aplikace (`wispr-flow://start-hands-free`).
-  - **Skupina** – složka s dalšími tlačítky, hierarchie až do **3 úrovní**. V okénku se po najetí myší rozvine pod sebe.
+  - **Skupina** – složka s dalšími tlačítky; skupiny jde vnořovat libovolně hluboko. V okénku se po najetí myší rozvine do dalšího prstence.
 - **Druhý stisk** – zkratka nebo odkaz může mít druhou akci; tlačítko pak funguje jako vypínač *start / stop* (červená tečka = běží).
 - **Vlastní ikony** – symbol, emoji, obrázek nebo ikona libovolné aplikace.
-- **Nastavení** s celým stromem tlačítek, **drag & drop** a číslováním `6`, `6.1`, `6.1.1`.
+- **Nastavení** s celým stromem tlačítek, **drag & drop** a odsazenými vnořenými skupinami.
 - **Rozhraní ve více jazycích** – vestavěná angličtina (výchozí) a čeština, další jazyk se přidá jedním souborem JSON bez nového sestavení (viz [Překlady](#překlady)).
 - Konfigurace v čitelném JSON souboru.
 
@@ -76,7 +76,7 @@ Menu v liště → **Nastavení tlačítek…** (⌘,).
 
 - **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (napiš libovolnou hodnotu 0,1–10 s nebo vyber předvolbu z ▾; výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*; u skla i *Průhlednost* 0–100 % po 1 % – posuvníkem nebo zapsáním čísla (0 = plné, 100 = úplně průhledné).
 
-Skupiny jdou vnořit nejvýš do **3 úrovní** (hlavní + 2 vnořené skupiny); přesun, který by šel hlouběji, nejde provést. Počet tlačítek omezený není.
+Počet tlačítek ani hloubka vnoření skupin omezené nejsou.
 
 ### Klávesové zkratky
 
@@ -198,7 +198,7 @@ Soubor: `~/Library/Application Support/ThumbDeck/config.json` (v Nastavení tla�
 | `Languages/*.json` | vestavěné překlady |
 | `build.sh` | sestavení, podpis, instalace a DMG |
 
-Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`), limit vnoření (`maxDepth`) v `Config.swift`.
+Globální zkratku změníš v `main.swift` (`HotKey(keyCode:modifiers:)`).
 
 ## Licence
 

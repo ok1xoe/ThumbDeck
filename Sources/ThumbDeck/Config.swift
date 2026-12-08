@@ -59,13 +59,6 @@ struct ButtonConfig: Codable, Identifiable, Equatable {
 }
 
 extension ButtonConfig {
-    /// Subtree height: plain button = 1, group = 1 + deepest contents.
-    var height: Int {
-        guard kind == .group else { return 1 }
-        // Even an empty group needs room for contents one level down.
-        return 1 + ((children ?? []).map(\.height).max() ?? 1)
-    }
-
     /// Runs `body` on the button and its whole subtree.
     mutating func forEachDeep(_ body: (inout ButtonConfig) -> Void) {
         body(&self)
@@ -77,8 +70,6 @@ extension ButtonConfig {
 }
 
 struct AppConfig: Codable, Equatable {
-    /// Maximum number of hierarchy levels (main + nested groups).
-    static let maxDepth = 3
     var buttons: [ButtonConfig]
     /// Seconds of hovering before a group unfolds (nil = default).
     var hoverDelay: Double?
