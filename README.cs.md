@@ -98,6 +98,8 @@ Zkratka se odešle jako skutečné psaní (stisk modifikátorů → klávesa →
 
 U zkratky a odkazu je volitelné pole **Druhý stisk**. Když ho vyplníš, tlačítko střídá obě akce: první stisk = start, druhý = stop. Během „běhu“ má tlačítko v okénku červenou tečku. Stav se pamatuje jen do ukončení ThumbDeck; kdyby se rozešel, **⌥ + klik** vždy pošle druhou akci.
 
+**Fokus se vrátí tam, kde akce začala.** Při prvním stisku si ThumbDeck zapamatuje aplikaci, okno, textové pole a pozici kurzoru; při druhém stisku tam fokus nejdřív vrátí a teprve pak pošle stop. Nadiktovaný text tak skončí tam, odkud se diktování spustilo, i když jsi mezitím klikal jinam. (Používá oprávnění Zpřístupnění; bez něj se vrátí jen aplikace.)
+
 ### Příklad: diktování ve Wispr Flow
 
 [Wispr Flow](https://wisprflow.ai) nereaguje spolehlivě na uměle poslané zkratky, ale má URL schéma:
@@ -124,7 +126,7 @@ Stejně to funguje s jakýmkoli nástrojem, který umí tlačítku přiřadit kl
 
 | Oprávnění | Kdy | Proč |
 |---|---|---|
-| **Zpřístupnění** (Soukromí a zabezpečení → Zpřístupnění) | při prvním použití tlačítka typu *Zkratka* | odesílání klávesových zkratek do jiných aplikací |
+| **Zpřístupnění** (Soukromí a zabezpečení → Zpřístupnění) | při prvním použití tlačítka typu *Zkratka* nebo tlačítka start / stop | odesílání klávesových zkratek do jiných aplikací; návrat fokusu při druhém stisku |
 
 Globální zkratka ⌃⌥⌘M ani spouštění aplikací a odkazů žádné oprávnění nepotřebují.
 

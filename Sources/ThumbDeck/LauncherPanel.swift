@@ -47,6 +47,8 @@ final class LauncherPanel: NSPanel {
 
     /// Buttons with a second-press action that are currently "on" (key = path + action).
     private static var activeToggles = Set<String>()
+    /// Where the focus was when each running toggle was started (to put the result back there on stop).
+    private static var startFocus: [String: FocusSnapshot] = [:]
 
     /// Transparent container; with the "glass" background a blurred disc is put underneath the buttons.
     private let background = NSView()
@@ -338,9 +340,19 @@ final class LauncherPanel: NSPanel {
         let forceStop = NSEvent.modifierFlags.contains(.option)
         if Self.activeToggles.contains(key) || forceStop {
             Self.activeToggles.remove(key)
-            config.perform(second: true)
+            // Stop: first return the focus to where the action was started (e.g. dictation pastes its text
+            // into the focused field), then send the second action.
+            if let focus = Self.startFocus.removeValue(forKey: key) {
+                focus.restore()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { config.perform(second: true) }
+            } else {
+                config.perform(second: true)
+            }
         } else {
             Self.activeToggles.insert(key)
+            // Remember the focus (needs Accessibility for the window, field and caret; asks once).
+            KeyShortcut.ensureAccessibility(prompt: true)
+            Self.startFocus[key] = FocusSnapshot.capture()
             config.perform()
         }
     }

@@ -99,6 +99,8 @@ The shortcut is sent like real typing (modifiers down → key → modifiers up),
 
 Shortcuts and links have an optional **Second press** field. When it is filled in, the button alternates both actions: first press = start, second = stop. While “running”, the button shows a red dot in the panel. The state is kept until ThumbDeck quits; should it get out of sync, **⌥ + click** always sends the second action.
 
+**The focus returns to where you started.** On the first press ThumbDeck remembers the app, window, text field and caret position; on the second press it puts the focus back there first and only then sends the stop action. So dictated text lands where the dictation was started, even if you clicked elsewhere in the meantime. (Uses the Accessibility permission; without it only the app is brought back.)
+
 ### Example: dictation in Wispr Flow
 
 [Wispr Flow](https://wisprflow.ai) does not reliably react to synthetic shortcuts, but it has a URL scheme:
@@ -125,7 +127,7 @@ Any tool that can assign a keyboard shortcut to a mouse button works the same wa
 
 | Permission | When | Why |
 |---|---|---|
-| **Accessibility** (Privacy & Security → Accessibility) | the first time a *Shortcut* button is used | sending keyboard shortcuts to other apps |
+| **Accessibility** (Privacy & Security → Accessibility) | the first time a *Shortcut* button or a start / stop button is used | sending keyboard shortcuts to other apps; returning the focus on the second press |
 
 The ⌃⌥⌘M hotkey, launching apps and opening links need no permission.
 
