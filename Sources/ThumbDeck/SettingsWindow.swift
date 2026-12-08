@@ -11,18 +11,31 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
                               styleMask: [.titled, .closable, .resizable, .miniaturizable],
                               backing: .buffered, defer: false)
         window.title = t("settings.title")
-        window.minSize = NSSize(width: 820, height: 320)
+        window.minSize = Self.minSize
         window.isReleasedWhenClosed = false
         super.init(window: window)
-        window.contentViewController = NSHostingController(rootView: SettingsView(model: model))
+        let host = NSHostingController(rootView: SettingsView(model: model))
+        // Don't let SwiftUI shrink the window to the (small) ideal size of the list.
+        host.sizingOptions = []
+        window.contentViewController = host
+        window.setContentSize(Self.defaultSize)
         window.delegate = self
         window.center()
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
+    /// Small enough for a laptop screen, large enough for both bottom bars to be fully visible.
+    static let minSize = NSSize(width: 980, height: 420)
+    static let defaultSize = NSSize(width: 1040, height: 640)
+
     func show() {
         window?.title = t("settings.title")
+        // Never open squeezed (e.g. after the window was shrunk or the screen changed).
+        if let w = window, w.frame.width < Self.minSize.width || w.frame.height < Self.minSize.height {
+            w.setContentSize(Self.defaultSize)
+            w.center()
+        }
         if !model.isDirty { model.reload() } // don't throw away unsaved work
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
@@ -335,10 +348,10 @@ struct SettingsView: View {
             Divider()
             // Panel appearance and behaviour.
             HStack(spacing: 16) {
-                Text(t("settings.panel")).font(.headline)
+                Text(t("settings.panel")).font(.headline).fixedSize()
                 // Unfold delay: type any number, or pick a preset from the ▾ menu.
                 HStack(spacing: 4) {
-                    Text(t("settings.hoverDelay"))
+                    Text(t("settings.hoverDelay")).fixedSize()
                     TextField("", value: Binding(
                         get: { model.hoverDelay },
                         set: { model.hoverDelay = AppConfig.clampHoverDelay($0) }),
@@ -364,28 +377,22 @@ struct SettingsView: View {
                 }
                 .fixedSize()
                 if model.glass {
-                    // Transparency of the glass, 0–100 %.
-                    HStack(spacing: 6) {
+                    // Transparency of the glass: just a slider (stored in whole per cent, 0 = solid, 100 = clear).
+                    HStack(spacing: 10) {
                         Text(t("settings.transparency"))
-                        // Continuous slider rounded to whole per cent (a step of 1 would draw 100 tick marks).
+                            .fixedSize()
                         Slider(value: Binding(get: { model.transparency },
                                               set: { model.transparency = $0.rounded() }), in: 0...100)
-                            .frame(width: 140)
-                        // The exact value can also be typed (whole per cent, clamped to 0–100).
-                        TextField("", value: Binding(
-                            get: { Int(model.transparency.rounded()) },
-                            set: { model.transparency = Double(min(100, max(0, $0))) }),
-                                  format: .number)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 40)
-                        Text("%")
+                            .frame(width: 220)
                     }
+                    .padding(.leading, 8)
                     .help(t("settings.transparencyHelp"))
                 }
                 Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .fixedSize(horizontal: false, vertical: true) // never squeezed
 
             Divider()
             HStack {
@@ -412,8 +419,9 @@ struct SettingsView: View {
                     .disabled(!model.isDirty)
             }
             .padding(12)
+            .fixedSize(horizontal: false, vertical: true) // never squeezed
         }
-        .frame(minWidth: 820, minHeight: 320)
+        .frame(minWidth: SettingsWindowController.minSize.width, minHeight: SettingsWindowController.minSize.height)
     }
 }
 

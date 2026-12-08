@@ -74,7 +74,7 @@ Menu v liště → **Nastavení tlačítek…** (⌘,).
 - Šipky **↑ ↓** posouvají o jedno místo, šipka u skupiny ji **sbalí / rozbalí**, koš tlačítko (nebo skupinu i s obsahem) smaže.
 - Změny se projeví po **Uložit** (⌘S). *Vrátit změny* je zahodí. Při zavření okna s neuloženými změnami se aplikace zeptá.
 
-- **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (napiš libovolnou hodnotu 0,1–10 s nebo vyber předvolbu z ▾; výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*; u skla i *Průhlednost* 0–100 % po 1 % – posuvníkem nebo zapsáním čísla (0 = plné, 100 = úplně průhledné).
+- **Okénko** (lišta nad tlačítky dole): *Rozbalit skupinu po* – jak dlouho musí kurzor stát na skupině (napiš libovolnou hodnotu 0,1–10 s nebo vyber předvolbu z ▾; výchozí 1 s); *Pozadí* – *Žádné – jen ikony* nebo *Sklo*; u skla i posuvník *Průhlednost* (vlevo plné, vpravo úplně průhledné).
 
 Počet tlačítek ani hloubka vnoření skupin omezené nejsou.
 
