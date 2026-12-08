@@ -342,12 +342,27 @@ struct SettingsView: View {
             // Panel appearance and behaviour.
             HStack(spacing: 16) {
                 Text(t("settings.panel")).font(.headline)
-                Picker(t("settings.hoverDelay"), selection: $model.hoverDelay) {
-                    ForEach(AppConfig.hoverDelayChoices, id: \.self) { v in
-                        Text(t("settings.seconds", v.formatted(.number.precision(.fractionLength(0...2))))).tag(v)
-                    }
+                // Unfold delay: type any number, or pick a preset from the ▾ menu.
+                HStack(spacing: 4) {
+                    Text(t("settings.hoverDelay"))
+                    TextField("", value: Binding(
+                        get: { model.hoverDelay },
+                        set: { model.hoverDelay = AppConfig.clampHoverDelay($0) }),
+                              format: .number.precision(.fractionLength(0...2)))
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 52)
+                    Menu {
+                        ForEach(AppConfig.hoverDelayChoices, id: \.self) { v in
+                            Button(t("settings.seconds", v.formatted(.number.precision(.fractionLength(0...2))))) {
+                                model.hoverDelay = v
+                            }
+                        }
+                    } label: { Image(systemName: "chevron.down") }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .frame(width: 18)
+                    Text("s")
                 }
-                .fixedSize()
                 .help(t("settings.hoverDelayHelp"))
                 Picker(t("settings.background"), selection: $model.glass) {
                     Text(t("settings.backgroundNone")).tag(false)
@@ -358,11 +373,18 @@ struct SettingsView: View {
                     // Transparency of the glass, 0–100 %.
                     HStack(spacing: 6) {
                         Text(t("settings.transparency"))
-                        Slider(value: $model.transparency, in: 0...100, step: 5)
+                        // Continuous slider rounded to whole per cent (a step of 1 would draw 100 tick marks).
+                        Slider(value: Binding(get: { model.transparency },
+                                              set: { model.transparency = $0.rounded() }), in: 0...100)
                             .frame(width: 140)
-                        Text(t("settings.percent", Int(model.transparency.rounded())))
-                            .monospacedDigit()
-                            .frame(width: 44, alignment: .trailing)
+                        // The exact value can also be typed (whole per cent, clamped to 0–100).
+                        TextField("", value: Binding(
+                            get: { Int(model.transparency.rounded()) },
+                            set: { model.transparency = Double(min(100, max(0, $0))) }),
+                                  format: .number)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 40)
+                        Text("%")
                     }
                     .help(t("settings.transparencyHelp"))
                 }

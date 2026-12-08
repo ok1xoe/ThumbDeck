@@ -90,7 +90,9 @@ struct AppConfig: Codable, Equatable {
     static let defaultHoverDelay = 1.0
     static let hoverDelayChoices: [Double] = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5]
 
-    var effectiveHoverDelay: Double { hoverDelay ?? Self.defaultHoverDelay }
+    var effectiveHoverDelay: Double { Self.clampHoverDelay(hoverDelay ?? Self.defaultHoverDelay) }
+    static let hoverDelayRange: ClosedRange<Double> = 0.1...10
+    static func clampHoverDelay(_ v: Double) -> Double { min(hoverDelayRange.upperBound, max(hoverDelayRange.lowerBound, v)) }
     var glassBackground: Bool { background == "glass" }
     static let defaultGlassTransparency = 25
     /// Glass transparency clamped to 0…100.

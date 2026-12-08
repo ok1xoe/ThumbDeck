@@ -88,13 +88,12 @@
     "languages.errorMissingName": "The file has no language name (jazyk.nazev).",
     "settings.panel": "Panel:",
     "settings.hoverDelay": "Unfold groups after",
-    "settings.hoverDelayHelp": "How long the pointer has to rest on a group before it unfolds",
+    "settings.hoverDelayHelp": "How long the pointer has to rest on a group before it unfolds (0.1–10 s). Type a value or pick one from ▾.",
     "settings.seconds": "%@ s",
     "settings.background": "Background",
     "settings.backgroundNone": "None – icons only",
     "settings.backgroundGlass": "Glass",
     "settings.transparency": "Transparency",
-    "settings.percent": "%d %%",
     "settings.transparencyHelp": "0 % = solid glass, 100 % = fully transparent"
   }
 }

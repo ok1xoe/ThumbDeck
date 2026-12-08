@@ -75,7 +75,7 @@ Menu bar → **Button settings…** (⌘,).
 - **↑ ↓** move by one place, the arrow next to a group **folds / unfolds** it, the bin removes a button (or a group including its contents).
 - Changes take effect after **Save** (⌘S). *Revert changes* discards them. Closing the window with unsaved changes asks what to do.
 
-- **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (0.25–5 s, default 1 s); *Background* – *None – icons only* or *Glass*; with glass also *Transparency* 0–100 % (0 = solid, 100 = fully transparent).
+- **Panel** (bar above the buttons at the bottom): *Unfold groups after* – how long the pointer has to rest on a group (type any value 0.1–10 s or pick a preset from ▾; default 1 s); *Background* – *None – icons only* or *Glass*; with glass also *Transparency* 0–100 % in 1 % steps – slider or typed value (0 = solid, 100 = fully transparent).
 
 Groups can be nested at most **3 levels** deep (top level + 2 nested groups); a move that would go deeper is not possible. The number of buttons is not limited.
 

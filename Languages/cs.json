@@ -88,13 +88,12 @@
     "languages.errorMissingName": "Soubor nemá název jazyka (jazyk.nazev).",
     "settings.panel": "Okénko:",
     "settings.hoverDelay": "Rozbalit skupinu po",
-    "settings.hoverDelayHelp": "Jak dlouho musí kurzor stát na skupině, než se rozbalí",
+    "settings.hoverDelayHelp": "Jak dlouho musí kurzor stát na skupině, než se rozbalí (0,1–10 s). Napiš hodnotu nebo vyber z ▾.",
     "settings.seconds": "%@ s",
     "settings.background": "Pozadí",
     "settings.backgroundNone": "Žádné – jen ikony",
     "settings.backgroundGlass": "Sklo",
     "settings.transparency": "Průhlednost",
-    "settings.percent": "%d %%",
     "settings.transparencyHelp": "0 % = plné sklo, 100 % = úplně průhledné"
   }
 }
